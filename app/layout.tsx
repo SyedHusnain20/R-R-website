@@ -1,11 +1,5 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import ChatWidget from "@/components/Chatbot/ChatWidget";
-import GoogleAnalytics from "@/components/GoogleAnalytics";
-import CookieBanner from "@/components/CookieBanner";
-import LoadingScreen from "@/components/LoadingScreen";
 
 const baseUrl = "https://rrdigitalsolutions.org";
 
@@ -236,15 +230,7 @@ export default function RootLayout({
         <JsonLd />
       </head>
       <body className="antialiased selection:bg-primary/30 selection:text-primary">
-        <GoogleAnalytics />
-        <LoadingScreen />
-        <div className="flex flex-col min-h-screen bg-background-custom text-on-background selection:bg-primary/20">
-          <Header />
-          <main className="flex-grow">{children}</main>
-          <Footer />
-        </div>
-        <ChatWidget />
-        <CookieBanner />
+        {children}
       </body>
     </html>
   );
