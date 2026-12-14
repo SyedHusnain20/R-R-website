@@ -1,19 +1,52 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import ProjectDetail from "@/components/ProjectDetail";
 import { CATEGORIES } from "@/lib/categories";
-import { getProjectBySlug } from "@/lib/projects";
+import { safeUrl } from "@/lib/media";
+import { getAdjacentProjects, getProjectBySlug, getPublishedProjects } from "@/lib/projects";
 
-// TEMPORARY detail page so project cards don't 404.
-// Phase 4 replaces this with the full case-study page.
+const baseUrl = "https://rrdigitalsolutions.org";
 
 type Props = { params: Promise<{ slug: string }> };
+
+// Pages are built ahead of time. Projects added later are rendered on first
+// visit, and admin saves refresh them instantly through PROJECTS_TAG.
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  const projects = await getPublishedProjects();
+  return projects.map((project) => ({ slug: project.slug }));
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
   if (!project) return {};
-  return { title: project.title, description: project.tagline };
+
+  const url = `${baseUrl}/projects/${project.slug}`;
+  const description = project.tagline || undefined;
+  const image = safeUrl(project.coverImage) ?? "/logo.png";
+
+  return {
+    title: project.title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "article",
+      locale: "en_US",
+      siteName: "R&R Digital Solutions",
+      url,
+      title: project.title,
+      description,
+      images: [{ url: image, alt: project.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: project.title,
+      description,
+      images: [image],
+    },
+  };
 }
 
 export default async function ProjectPage({ params }: Props) {
@@ -21,25 +54,32 @@ export default async function ProjectPage({ params }: Props) {
   const project = await getProjectBySlug(slug);
   if (!project) notFound();
 
-  const category = CATEGORIES[project.category];
+  const { previous, next } = await getAdjacentProjects(slug);
+
+  const url = `${baseUrl}/projects/${project.slug}`;
+  const image = safeUrl(project.coverImage);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    name: project.title,
+    headline: project.title,
+    description: project.tagline || undefined,
+    url,
+    image: image ? new URL(image, baseUrl).href : undefined,
+    genre: CATEGORIES[project.category].name,
+    keywords: project.techs.join(", ") || undefined,
+    dateCreated: project.year ? String(project.year) : undefined,
+    creator: { "@type": "Organization", name: "R&R Digital Solutions", url: baseUrl },
+  };
 
   return (
-    <article className="max-w-[820px] mx-auto px-5 md:px-8 pt-32 pb-24">
-      <Link
-        href="/#projects"
-        className="font-mono-custom text-xs text-primary hover:underline"
-      >
-        Back to all projects
-      </Link>
-      <p className="font-mono-custom text-xs text-on-surface-variant mt-8 mb-3">
-        {category.name}
-      </p>
-      <h1 className="font-headline text-3xl sm:text-5xl font-bold tracking-tight mb-6">
-        {project.title}
-      </h1>
-      <p className="text-on-surface-variant leading-relaxed whitespace-pre-line">
-        {project.description || project.tagline}
-      </p>
-    </article>
+    <>
+      <script
+        type="application/ld+json"
+        // Escape "<" so text typed in the admin can't close the script tag.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
+      <ProjectDetail project={project} previous={previous} next={next} />
+    </>
   );
 }

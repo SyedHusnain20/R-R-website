@@ -72,17 +72,21 @@ function seedFallback(): Project[] {
  * - Supabase configured: reads from the database (cached).
  * - Not configured, or the database is unreachable: falls back to the
  *   built-in seed list so the website never renders an empty section
- *   because of an outage.
+ *   because of an outage. `degraded` is true in the unreachable case.
  */
-export async function getPublishedProjects(): Promise<Project[]> {
-  if (!isSupabaseConfigured()) return seedFallback();
+async function loadProjects(): Promise<{ projects: Project[]; degraded: boolean }> {
+  if (!isSupabaseConfigured()) return { projects: seedFallback(), degraded: false };
 
   try {
-    return await fetchPublishedCached();
+    return { projects: await fetchPublishedCached(), degraded: false };
   } catch (err) {
     console.error("[projects] Falling back to seed data:", err);
-    return seedFallback();
+    return { projects: seedFallback(), degraded: true };
   }
+}
+
+export async function getPublishedProjects(): Promise<Project[]> {
+  return (await loadProjects()).projects;
 }
 
 /** Published projects grouped by category, in display order. */
@@ -94,9 +98,36 @@ export async function getProjectsByCategory() {
   }));
 }
 
+/**
+ * One published project, or null when there is no such page.
+ * Drafts are never returned. The Phase 5 draft preview should fetch with the
+ * signed-in server client on an admin route and render <ProjectDetail />.
+ */
 export async function getProjectBySlug(slug: string): Promise<Project | null> {
-  const projects = await getPublishedProjects();
-  return projects.find((p) => p.slug === slug) ?? null;
+  const { projects, degraded } = await loadProjects();
+  const project = projects.find((p) => p.slug === slug) ?? null;
+
+  // During a database outage we can't know whether the project exists. Throwing
+  // (instead of returning null) stops a 404 from being cached for a real page.
+  if (!project && degraded) throw new Error(`Could not load project "${slug}"`);
+  return project;
+}
+
+/**
+ * Previous and next project, following the home page order (category by
+ * category) and wrapping around at the ends.
+ */
+export async function getAdjacentProjects(slug: string) {
+  const ordered = (await getProjectsByCategory()).flatMap((g) => g.projects);
+  const index = ordered.findIndex((p) => p.slug === slug);
+  const total = ordered.length;
+
+  if (index === -1 || total < 2) return { previous: null, next: null };
+  return {
+    // With only two projects, "previous" and "next" would be the same one.
+    previous: total > 2 ? ordered[(index - 1 + total) % total] : null,
+    next: ordered[(index + 1) % total],
+  };
 }
 
 export type { CategoryKey };

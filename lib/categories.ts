@@ -27,6 +27,8 @@ export interface CategoryStyle {
   link: string;
   /** Accent used for the section heading bar */
   bar: string;
+  /** Filled call-to-action button */
+  solid: string;
 }
 
 export interface Category {
@@ -50,6 +52,7 @@ export const CATEGORIES: Record<CategoryKey, Category> = {
       titleHover: "group-hover:text-secondary",
       link: "text-secondary",
       bar: "border-secondary",
+      solid: "bg-secondary text-on-secondary",
     },
   },
   "ai-software": {
@@ -65,6 +68,7 @@ export const CATEGORIES: Record<CategoryKey, Category> = {
       titleHover: "group-hover:text-primary",
       link: "text-primary",
       bar: "border-primary",
+      solid: "bg-primary text-on-primary",
     },
   },
 };

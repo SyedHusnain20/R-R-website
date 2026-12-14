@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { CATEGORIES } from "@/lib/categories";
 import { getProjectIcon } from "@/lib/icons";
+import { canOptimizeImage } from "@/lib/media";
 import type { Project } from "@/lib/types";
 
 /** One uniform card for every project. Colours come from the category. */
@@ -22,6 +23,7 @@ export default function ProjectCard({ project }: { project: Project }) {
             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
             alt={`${project.title}: ${project.tag} case study by R&R Digital Solutions`}
             src={project.coverImage}
+            unoptimized={!canOptimizeImage(project.coverImage)}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />
