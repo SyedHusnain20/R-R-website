@@ -58,11 +58,19 @@ create trigger projects_set_updated_at
   before update on public.projects
   for each row execute function public.set_updated_at();
 
+-- ---------- Who is the admin ----------
+-- True only for accounts marked by make-admin.sql. app_metadata can't be
+-- edited by the user, so signing up (even by mistake) grants nothing.
+create or replace function public.is_admin()
+returns boolean language sql stable set search_path = '' as $$
+  select coalesce(auth.jwt() -> 'app_metadata' ->> 'role' = 'admin', false)
+$$;
+grant execute on function public.is_admin() to anon, authenticated, service_role;
+
 -- ---------- Row Level Security ----------
 -- The public (anon key) can only READ published projects.
--- The logged-in admin (authenticated role) can read and write everything.
--- IMPORTANT: in Supabase -> Authentication -> Providers -> Email, turn OFF
--- "Allow new users to sign up" so the only authenticated user is you.
+-- Only the admin can read drafts and write.
+-- Keep "Allow new users to sign up" turned OFF as well.
 alter table public.projects enable row level security;
 
 drop policy if exists "Public can read published projects" on public.projects;
@@ -75,25 +83,34 @@ drop policy if exists "Admin can read all projects" on public.projects;
 create policy "Admin can read all projects"
   on public.projects for select
   to authenticated
-  using (true);
+  using (public.is_admin());
 
 drop policy if exists "Admin can insert projects" on public.projects;
 create policy "Admin can insert projects"
   on public.projects for insert
   to authenticated
-  with check (true);
+  with check (public.is_admin());
 
 drop policy if exists "Admin can update projects" on public.projects;
 create policy "Admin can update projects"
   on public.projects for update
   to authenticated
-  using (true) with check (true);
+  using (public.is_admin()) with check (public.is_admin());
 
 drop policy if exists "Admin can delete projects" on public.projects;
 create policy "Admin can delete projects"
   on public.projects for delete
   to authenticated
-  using (true);
+  using (public.is_admin());
+
+-- ---------- Data API access ----------
+-- New Supabase projects do not expose tables to the app automatically.
+-- These grants say which roles may touch the table at all; the RLS
+-- policies above still decide which ROWS each role can see or change.
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.projects to anon;
+grant select, insert, update, delete on public.projects to authenticated;
+grant select, insert, update, delete on public.projects to service_role;
 
 -- ---------- Storage buckets ----------
 -- project-images: covers, gallery, workflow diagrams (max 5 MB, images only)
@@ -120,16 +137,16 @@ drop policy if exists "Admin can upload project media" on storage.objects;
 create policy "Admin can upload project media"
   on storage.objects for insert
   to authenticated
-  with check (bucket_id in ('project-images', 'project-files'));
+  with check (bucket_id in ('project-images', 'project-files') and public.is_admin());
 
 drop policy if exists "Admin can update project media" on storage.objects;
 create policy "Admin can update project media"
   on storage.objects for update
   to authenticated
-  using (bucket_id in ('project-images', 'project-files'));
+  using (bucket_id in ('project-images', 'project-files') and public.is_admin());
 
 drop policy if exists "Admin can delete project media" on storage.objects;
 create policy "Admin can delete project media"
   on storage.objects for delete
   to authenticated
-  using (bucket_id in ('project-images', 'project-files'));
+  using (bucket_id in ('project-images', 'project-files') and public.is_admin());

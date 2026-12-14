@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 
+// Every admin page depends on who is signed in, so never prerender them.
+export const dynamic = "force-dynamic";
+
 // The admin area must never be indexed or cached by search engines.
 export const metadata: Metadata = {
   title: "Admin | R&R Digital Solutions",
