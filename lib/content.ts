@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { CONTENT_TYPES, CONTENT_TYPE_KEYS, contentTag, type ContentType } from "@/lib/content/registry";
 import { SEED_PROCESS_STEPS, SEED_SERVICES } from "@/lib/content-seed";
+import { FAQS, type FaqItem } from "@/lib/faq";
 import { createPublicClient, isSupabaseConfigured } from "@/lib/supabase/public";
 
 export interface Service {
@@ -34,6 +35,10 @@ export interface Experience {
   description: string;
 }
 
+export interface Faq extends FaqItem {
+  id: string;
+}
+
 type Row = Record<string, unknown>;
 const str = (value: unknown) => (typeof value === "string" ? value : "");
 
@@ -56,12 +61,14 @@ const mappers = {
     period: str(r.period),
     description: str(r.description),
   }),
+  faqs: (r: Row): Faq => ({ id: str(r.id), q: str(r.question), a: str(r.answer) }),
 } satisfies Record<ContentType, (row: Row) => unknown>;
 
 /** Built-in content for the sections that existed before Phase 9. Testimonials and Experience have none. */
 const SEEDS: Partial<Record<ContentType, Row[]>> = {
   services: SEED_SERVICES.map((s, i) => ({ id: `seed-service-${i}`, ...s })),
   "process-steps": SEED_PROCESS_STEPS.map((s, i) => ({ id: `seed-step-${i}`, ...s })),
+  faqs: FAQS.map(({ q, a }, i) => ({ id: `seed-faq-${i}`, question: q, answer: a })),
 };
 
 /** Thrown when the table does not exist yet (the Phase 9 SQL has not been run). Never cached. */
@@ -141,4 +148,8 @@ export async function getTestimonials(): Promise<Testimonial[]> {
 
 export async function getExperiences(): Promise<Experience[]> {
   return (await load("experience")).map(mappers.experience);
+}
+
+export async function getFaqs(): Promise<Faq[]> {
+  return (await load("faqs")).map(mappers.faqs);
 }

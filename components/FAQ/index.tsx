@@ -3,14 +3,17 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FAQS as faqs } from "@/lib/faq";
+import type { Faq } from "@/lib/content";
 
-export default function FAQ() {
+/** The list is fetched by the home page, which builds the FAQ structured data from the same items. */
+export default function FAQ({ items }: { items: Faq[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   const toggleFAQ = (index: number) => {
     setOpenIndex(openIndex === index ? null : index);
   };
+
+  if (items.length === 0) return null;
 
   return (
     <section className="py-32 bg-surface-container-lowest">
@@ -20,11 +23,11 @@ export default function FAQ() {
         </h2>
 
         <div className="space-y-4">
-          {faqs.map((faq, idx) => {
+          {items.map((faq, idx) => {
             const isOpen = openIndex === idx;
             return (
               <div
-                key={idx}
+                key={faq.id}
                 className="glass-card border border-outline-variant rounded-sm overflow-hidden"
               >
                 <button

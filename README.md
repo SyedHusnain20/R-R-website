@@ -3,7 +3,7 @@
 The public website of R&R Digital Solutions, with a password-protected admin panel for managing the **Projects** (case studies) shown on it. Content changes need no code: sign in at `/admin`, edit, publish.
 
 - **Public site:** home page, About, legal pages, and one detail page per project (`/projects/<slug>`).
-- **Admin panel:** `/admin`. Create, edit, preview, publish / unpublish, reorder and delete projects; upload images and presentations. The same tabs also manage **Services**, **Process steps**, **Testimonials** and **Experience**.
+- **Admin panel:** `/admin`. Create, edit, preview, publish / unpublish, reorder and delete projects; upload images and presentations. The same tabs also manage **Services**, **Process steps**, **Testimonials**, **Experience** and the **FAQ**.
 - **Owner guide:** [docs/admin-guide.md](docs/admin-guide.md) (how to add a project).
 - **Security checklist:** [docs/security-checklist.md](docs/security-checklist.md) (things to check in Supabase and Vercel).
 
@@ -59,15 +59,16 @@ Before pushing a change, run `npx tsc --noEmit`, `npm run lint`, `npm run check`
 | The Engineering Protocol steps | Home page | Process steps |
 | Testimonials | Home page (hidden until one is published) | Testimonials |
 | Experience | About page (hidden until one is published) | Experience |
+| FAQ ("System Clarifications") and its search-engine markup | Home page (hidden while nothing is published) | FAQ |
 
-Services and Process steps start with the original wording. Testimonials and Experience start empty on purpose: nothing is invented, and their sections stay hidden until you publish a real entry. The simple sections are all built from one list in `lib/content/registry.ts` (fields, limits, validation); to add another, add an entry there, a table in SQL, and the public component.
+Services, Process steps and the FAQ start with the original wording. Testimonials and Experience start empty on purpose: nothing is invented, and their sections stay hidden until you publish a real entry. The simple sections are all built from one list in `lib/content/registry.ts` (fields, limits, validation); to add another, add an entry there, a table in SQL, and the public component.
 
 ## How the projects work
 
 - Projects live in the Supabase table `projects`. The public site reads **published** rows only (enforced by Row Level Security, not just by the code).
 - The admin is a normal Supabase user marked with `app_metadata.role = "admin"` (see `supabase/make-admin.sql`). Every admin page and every server action checks this again with `requireAdmin()`.
 - Saving in the admin refreshes the home page, the project pages and the sitemap immediately. Edits made directly in the Supabase dashboard appear within an hour.
-- The built-in sample projects (and the built-in Services / Process steps) are used **only when the Supabase variables are missing** (or, for the newer sections, while their tables have not been created yet). If Supabase is configured but cannot be reached, the site never falls back to them (so a deleted or unpublished project can't reappear): visitors keep getting the last good pages, and a deploy made while the database is down fails instead of publishing an outdated site.
+- The built-in sample projects (and the built-in Services / Process steps / FAQ) are used **only when the Supabase variables are missing** (or, for the newer sections, while their tables have not been created yet). If Supabase is configured but cannot be reached, the site never falls back to them (so a deleted or unpublished project can't reappear): visitors keep getting the last good pages, and a deploy made while the database is down fails instead of publishing an outdated site.
 - Images and presentations are uploaded from the browser straight to Supabase Storage. Images are shrunk first (max 2000 px, WebP). Files that are replaced or removed are deleted from Storage on save, unless another project still uses them.
 
 ## Project layout

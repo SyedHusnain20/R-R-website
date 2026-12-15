@@ -38,13 +38,14 @@ Run these two files **once**, in this order, in the SQL Editor (both are safe to
 
 1. `phase9-schema.sql` creates every remaining table (services, process_steps,
    testimonials, experiences, faqs, chatbot_knowledge, contact_messages) with their
-   security rules. The FAQ, inbox and chatbot tables are created now but only used by
+   security rules. The inbox and chatbot tables are created now but only used by
    later phases.
 2. `phase9-seed.sql` loads the current Services, Process steps and FAQ text. A table
    that already has rows is never touched.
 
 You can deploy the code before running the SQL: until the tables exist the site shows the
-built-in Services and Process steps and logs a reminder. After running the SQL, open any
+built-in Services, Process steps and FAQ and logs a reminder. Run `phase9-seed.sql`
+too: once the `faqs` table exists but is empty, the FAQ section is hidden. After running the SQL, open any
 Phase 9 tab in the admin and save or publish something (or wait up to an hour) to refresh
 the public pages.
 

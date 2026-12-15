@@ -117,7 +117,7 @@ check("slugify", () => {
   assert.equal(slugify("ShariahEase — Islamic Finance Platform"), "shariahease-islamic-finance-platform");
 });
 
-// ---------- content registry (Services, Process steps, Testimonials, Experience) ----------
+// ---------- content registry (Services, Process steps, Testimonials, Experience, FAQ) ----------
 check("isContentType only accepts registry keys (the table name can't come from the browser)", () => {
   assert.equal(isContentType("services"), true);
   assert.equal(isContentType("experience"), true);
@@ -159,6 +159,14 @@ check("content parsing ignores unknown fields (no extra columns can be written)"
 check("contentToValues gives strings for every field", () => {
   assert.deepEqual(contentToValues("experience", null), { person: "", role: "", organization: "", location: "", period: "", description: "" });
   assert.equal(contentToValues("testimonials", { quote: "Great", author_name: null }).author_name, "");
+});
+
+check("FAQ needs a question and an answer, within the database limits", () => {
+  assert.equal(parseContent("faqs", { question: "Q?" }).success, false);
+  assert.equal(parseContent("faqs", { answer: "A." }).success, false);
+  assert.equal(parseContent("faqs", { question: "q".repeat(200), answer: "a".repeat(1000) }).success, true);
+  assert.equal(parseContent("faqs", { question: "q".repeat(201), answer: "a" }).success, false);
+  assert.equal(parseContent("faqs", { question: "q", answer: "a".repeat(1001) }).success, false);
 });
 
 console.log(`All ${passed} checks passed.`);

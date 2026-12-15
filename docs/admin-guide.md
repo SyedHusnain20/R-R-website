@@ -71,9 +71,9 @@ The main description. Written in **Markdown** (see the cheat sheet below). Use *
 - **Replace** swaps a file for a new one, **Remove** detaches it. The old file is deleted from storage when you save, unless another project still uses it.
 - You can also paste a link to a file that is hosted somewhere else. Those are never deleted by the site.
 
-## Services, Process steps, Testimonials and Experience
+## Services, Process steps, Testimonials, Experience and FAQ
 
-Use the tabs at the top of the admin (**Services**, **Process steps**, **Testimonials**, **Experience**). They all work the same way as projects, only simpler: **New …**, fill in the form, **Save draft** or **Publish**; **Edit**, **Publish / Unpublish**, **↑ / ↓** to reorder and **Delete → Confirm delete** on the list.
+Use the tabs at the top of the admin (**Services**, **Process steps**, **Testimonials**, **Experience**, **FAQ**). They all work the same way as projects, only simpler: **New …**, fill in the form, **Save draft** or **Publish**; **Edit**, **Publish / Unpublish**, **↑ / ↓** to reorder and **Delete → Confirm delete** on the list.
 
 | Tab | Shown on | Notes |
 |---|---|---|
@@ -81,6 +81,7 @@ Use the tabs at the top of the admin (**Services**, **Process steps**, **Testimo
 | **Process steps** | Home page, "The Engineering Protocol" | The numbers 01, 02, … follow the order, so just reorder with ↑ / ↓. |
 | **Testimonials** | Home page, "What Clients Say" | Only add **real** quotes, with the client's permission. The whole section stays hidden until at least one is published. |
 | **Experience** | About page, "Experience" | One entry per job. Put the same **Person** name on entries that belong together, and they are grouped under that name. Hidden until one is published. |
+| **FAQ** | Home page, "System Clarifications" | Question (up to 200 characters) and answer (up to 1000, shown as one paragraph). The same list is given to search engines. The section is hidden while nothing is published. |
 
 Drafts are never shown to visitors, and changes appear on the website as soon as you save.
 

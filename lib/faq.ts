@@ -1,7 +1,7 @@
 /**
- * The FAQ shown on the home page. The visible list (components/FAQ) and the
- * FAQPage structured data (app/(site)/page.tsx) both read from here, so what
- * search engines see always matches what visitors see.
+ * The original FAQ. The live FAQ is edited in the admin panel (table `faqs`);
+ * this list seeds that table and is shown only when Supabase is not configured
+ * or the table does not exist yet (see lib/content.ts).
  */
 export interface FaqItem {
   q: string;

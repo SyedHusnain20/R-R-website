@@ -3,7 +3,7 @@ import { PROJECT_ICON_NAMES } from "@/lib/icons";
 
 /**
  * Describes every simple "list of things" the admin can edit (Services,
- * Process steps, Testimonials, Experience). The admin form, the validation and
+ * Process steps, Testimonials, Experience, FAQ). The admin form, the validation and
  * the server actions are all built from this one list, so adding another
  * section later means adding an entry here (plus its table and public page).
  *
@@ -98,6 +98,19 @@ export const CONTENT_TYPES = {
     ],
     listTitle: (row) => `${text(row.role)} · ${text(row.organization)}`,
     listSubtitle: (row) => [text(row.person), text(row.period)].filter(Boolean).join(" · "),
+  },
+  faqs: {
+    table: "faqs",
+    label: "question",
+    plural: "FAQ",
+    help: "The questions under “System Clarifications” on the home page. The section is hidden while nothing is published.",
+    paths: ["/"],
+    fields: [
+      { name: "question", label: "Question", kind: "text", max: 200, required: true },
+      { name: "answer", label: "Answer", kind: "textarea", max: 1000, required: true, rows: 5, help: "Shown as one paragraph: line breaks are not kept." },
+    ],
+    listTitle: (row) => text(row.question),
+    listSubtitle: (row) => excerpt(text(row.answer)),
   },
 } satisfies Record<string, ContentTypeDef>;
 
