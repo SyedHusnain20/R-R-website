@@ -49,10 +49,13 @@ export interface Project {
   repoUrl: string | null;
   client: string | null;
   year: number | null;
+  /** Last save, from the database. Seed projects have none. */
+  updatedAt?: string;
 }
 
 /** The row shape in the `projects` table (snake_case). */
 export interface ProjectRow {
+  updated_at?: string;
   id: string;
   slug: string;
   title: string;

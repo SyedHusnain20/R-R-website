@@ -4,6 +4,7 @@ import ProjectDetail from "@/components/ProjectDetail";
 import { CATEGORIES } from "@/lib/categories";
 import { safeUrl } from "@/lib/media";
 import { getAdjacentProjects, getProjectBySlug, getPublishedProjects } from "@/lib/projects";
+import type { Project } from "@/lib/types";
 
 const baseUrl = "https://rrdigitalsolutions.org";
 
@@ -18,13 +19,24 @@ export async function generateStaticParams() {
   return projects.map((project) => ({ slug: project.slug }));
 }
 
+/** Tagline, else the start of the overview, so a page never lacks a description. */
+function summarize({ tagline, description, title }: Project): string {
+  const plain = description
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[#*_`>|]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return tagline || plain.slice(0, 160) || `${title}, a project by R&R Digital Solutions`;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
   if (!project) return {};
 
   const url = `${baseUrl}/projects/${project.slug}`;
-  const description = project.tagline || undefined;
+  const description = summarize(project);
   const image = safeUrl(project.coverImage) ?? "/logo.png";
 
   return {
@@ -63,8 +75,10 @@ export default async function ProjectPage({ params }: Props) {
     "@type": "CreativeWork",
     name: project.title,
     headline: project.title,
-    description: project.tagline || undefined,
+    description: summarize(project),
     url,
+    mainEntityOfPage: url,
+    dateModified: project.updatedAt,
     image: image ? new URL(image, baseUrl).href : undefined,
     genre: CATEGORIES[project.category].name,
     keywords: project.techs.join(", ") || undefined,

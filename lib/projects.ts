@@ -36,6 +36,7 @@ export function mapRowToProject(row: ProjectRow): Project {
     repoUrl: row.repo_url,
     client: row.client,
     year: row.year,
+    updatedAt: row.updated_at,
   };
 }
 

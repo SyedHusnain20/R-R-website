@@ -42,3 +42,5 @@ next-env.d.ts
 
 # keep the template of required variables in git
 !.env.example
+
+*.patch

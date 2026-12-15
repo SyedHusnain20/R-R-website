@@ -1,9 +1,21 @@
 import type { MetadataRoute } from "next";
+import { getPublishedProjects } from "@/lib/projects";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+// Admin saves refresh this at once; the hourly refresh covers direct database edits.
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://rrdigitalsolutions.org";
 
+  const projects = (await getPublishedProjects()).map((p) => ({
+    url: `${baseUrl}/projects/${p.slug}`,
+    lastModified: p.updatedAt ? new Date(p.updatedAt) : undefined,
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  }));
+
   return [
+    ...projects,
     {
       url: baseUrl,
       lastModified: new Date(),
