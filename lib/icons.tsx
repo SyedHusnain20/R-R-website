@@ -2,12 +2,12 @@ import {
   QrCode, Bell, Scale, FileSearch, BarChart3, FileSpreadsheet, Workflow, Bot,
   Globe, Monitor, Database, Cpu, Brain, LineChart, Table2, MessageSquare,
   Smartphone, Code2, Layers, ClipboardCheck, Factory, Mail, Cog, Zap, Gauge,
-  Boxes, FolderKanban, AppWindow, Sparkles,
+  Boxes, FolderKanban, AppWindow, Sparkles, BrainCircuit, AreaChart, Terminal,
   type LucideIcon,
 } from "lucide-react";
 
 /**
- * Icons an admin can pick for a project that has no cover image.
+ * Icons an admin can pick for a project without a cover image, and for services.
  * Icons are React components, so the database stores only the NAME
  * (e.g. "QrCode") and this map turns it back into the component.
  * To offer a new icon: import it above and add it here.
@@ -16,7 +16,7 @@ export const PROJECT_ICONS = {
   QrCode, Bell, Scale, FileSearch, BarChart3, FileSpreadsheet, Workflow, Bot,
   Globe, Monitor, Database, Cpu, Brain, LineChart, Table2, MessageSquare,
   Smartphone, Code2, Layers, ClipboardCheck, Factory, Mail, Cog, Zap, Gauge,
-  Boxes, FolderKanban, AppWindow, Sparkles,
+  Boxes, FolderKanban, AppWindow, Sparkles, BrainCircuit, AreaChart, Terminal,
 } satisfies Record<string, LucideIcon>;
 
 export type ProjectIconName = keyof typeof PROJECT_ICONS;

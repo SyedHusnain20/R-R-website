@@ -3,23 +3,9 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { FAQS as faqs } from "@/lib/faq";
 
 export default function FAQ() {
-  const faqs = [
-    {
-      q: "What tech stack do you specialize in?",
-      a: "We are language-agnostic but favor high-performance stacks including React/Next.js, Python, and FastAPI, deployed primarily on AWS or GCP infrastructure.",
-    },
-    {
-      q: "Do you work with startups or only enterprises?",
-      a: "We maintain two distinct streams: Enterprise Transformation for established firms and Rapid Scale acceleration for high-growth, venture-backed startups.",
-    },
-    {
-      q: "What is your typical project timeline?",
-      a: "Depends upon project's complexity, Lets discuss you needs, and find out the appropriate timeline for your project.",
-    },
-  ];
-
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   const toggleFAQ = (index: number) => {

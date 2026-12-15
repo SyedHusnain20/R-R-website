@@ -11,11 +11,42 @@
    ```
 6. **Authentication -> Sign In / Providers**: turn OFF "Allow new users to sign up".
    Then add your user under **Authentication -> Users** (tick Auto Confirm User).
-   Finally, put that email in `make-admin.sql` and run it in the SQL Editor.
+   Finally, replace the placeholder email in `make-admin.sql` with that user's email and
+   run it in the SQL Editor (don't commit your real email back to Git).
    The admin panel is at `/admin`.
 7. Restart `npm run dev`. The Projects section now reads from the database.
 
 Until step 5 is done, the site automatically shows the built-in seed projects
-from `lib/projects-seed.ts`, so nothing breaks.
+from `lib/projects-seed.ts`, so nothing breaks. Once the variables are set, the seed
+list is never used again: if Supabase is unreachable, the site keeps serving its last
+good pages instead of showing deleted or unpublished projects.
+
+## Already set up before Phase 8?
+
+Run `phase8-hardening.sql` once in the SQL Editor. It removes the public permission to
+list file names in the project buckets (image and PDF links keep working). A fresh
+setup does not need it, because `schema.sql` already contains the change.
+
+See `../docs/security-checklist.md` for the other things to check (sign-ups off, admin
+list, backups).
 
 If you edit `lib/projects-seed.ts`, regenerate the SQL with `npm run db:seed-sql`.
+
+## Phase 9: Services, Testimonials, Experience (and the tables for later phases)
+
+Run these two files **once**, in this order, in the SQL Editor (both are safe to run again):
+
+1. `phase9-schema.sql` creates every remaining table (services, process_steps,
+   testimonials, experiences, faqs, chatbot_knowledge, contact_messages) with their
+   security rules. The FAQ, inbox and chatbot tables are created now but only used by
+   later phases.
+2. `phase9-seed.sql` loads the current Services, Process steps and FAQ text. A table
+   that already has rows is never touched.
+
+You can deploy the code before running the SQL: until the tables exist the site shows the
+built-in Services and Process steps and logs a reminder. After running the SQL, open any
+Phase 9 tab in the admin and save or publish something (or wait up to an hour) to refresh
+the public pages.
+
+If you change the built-in text in `lib/content-seed.ts` or `lib/faq.ts`, regenerate the
+seed with `npm run db:seed-sql`.

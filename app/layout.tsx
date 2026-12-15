@@ -69,9 +69,10 @@ export const metadata: Metadata = {
       "Pioneering digital transformation through bespoke AI automation, custom chatbots, and world-class software architecture.",
     images: [`${baseUrl}/logo.png`],
   },
+  // Google Search Console "HTML tag" verification. Set GOOGLE_SITE_VERIFICATION
+  // (the content value) in .env.local and in Vercel; nothing is output when unset.
   verification: {
-    // Add your Google Search Console verification code here
-    // google: "your-google-verification-code",
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
   },
 };
 
@@ -163,42 +164,6 @@ function JsonLd() {
     "@type": "WebSite",
     name: "R&R Digital Solutions",
     url: baseUrl,
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${baseUrl}/?q={search_term_string}`,
-      "query-input": "required name=search_term_string",
-    },
-  };
-
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: [
-      {
-        "@type": "Question",
-        name: "What tech stack does R&R Digital Solutions specialize in?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "We are language-agnostic but favor high-performance stacks including React/Next.js, Python, and FastAPI, deployed primarily on AWS or GCP infrastructure.",
-        },
-      },
-      {
-        "@type": "Question",
-        name: "Does R&R Digital Solutions work with startups or only enterprises?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "We maintain two distinct streams: Enterprise Transformation for established firms and Rapid Scale acceleration for high-growth, venture-backed startups.",
-        },
-      },
-      {
-        "@type": "Question",
-        name: "What is R&R Digital Solutions' typical project timeline?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "Depends upon project's complexity. Let's discuss your needs and find out the appropriate timeline for your project.",
-        },
-      },
-    ],
   };
 
   return (
@@ -210,10 +175,6 @@ function JsonLd() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
     </>
   );

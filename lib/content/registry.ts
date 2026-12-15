@@ -1,0 +1,145 @@
+import * as z from "zod";
+import { PROJECT_ICON_NAMES } from "@/lib/icons";
+
+/**
+ * Describes every simple "list of things" the admin can edit (Services,
+ * Process steps, Testimonials, Experience). The admin form, the validation and
+ * the server actions are all built from this one list, so adding another
+ * section later means adding an entry here (plus its table and public page).
+ *
+ * Pure data: safe to import from both server and client code.
+ */
+export type FieldKind = "text" | "textarea" | "icon";
+
+export interface FieldDef {
+  name: string;
+  label: string;
+  kind: FieldKind;
+  max: number;
+  required?: boolean;
+  rows?: number;
+  help?: string;
+}
+
+type Row = Record<string, unknown>;
+
+export interface ContentTypeDef {
+  /** Database table. Only ever taken from this registry, never from user input. */
+  table: string;
+  label: string;
+  plural: string;
+  help: string;
+  fields: FieldDef[];
+  /** Public pages to refresh after a change. */
+  paths: string[];
+  listTitle: (row: Row) => string;
+  listSubtitle?: (row: Row) => string;
+}
+
+const text = (value: unknown) => (typeof value === "string" ? value : "");
+const excerpt = (value: string, length = 90) => (value.length > length ? `${value.slice(0, length).trimEnd()}…` : value);
+
+export const CONTENT_TYPES = {
+  services: {
+    table: "services",
+    label: "service",
+    plural: "Services",
+    help: "The cards under “Core Specializations” on the home page.",
+    paths: ["/"],
+    fields: [
+      { name: "title", label: "Title", kind: "text", max: 80, required: true },
+      { name: "description", label: "Description", kind: "textarea", max: 300, rows: 3 },
+      { name: "icon", label: "Icon", kind: "icon", max: 40 },
+    ],
+    listTitle: (row) => text(row.title),
+    listSubtitle: (row) => excerpt(text(row.description)),
+  },
+  "process-steps": {
+    table: "process_steps",
+    label: "process step",
+    plural: "Process steps",
+    help: "The numbered steps under “The Engineering Protocol”. The number (01, 02, …) follows the order.",
+    paths: ["/"],
+    fields: [
+      { name: "title", label: "Title", kind: "text", max: 60, required: true },
+      { name: "description", label: "Description", kind: "textarea", max: 300, rows: 3 },
+    ],
+    listTitle: (row) => text(row.title),
+    listSubtitle: (row) => excerpt(text(row.description)),
+  },
+  testimonials: {
+    table: "testimonials",
+    label: "testimonial",
+    plural: "Testimonials",
+    help: "Client quotes shown on the home page. The section stays hidden while nothing is published. Only add real quotes, with the client’s permission.",
+    paths: ["/"],
+    fields: [
+      { name: "quote", label: "Quote", kind: "textarea", max: 600, required: true, rows: 5 },
+      { name: "author_name", label: "Name", kind: "text", max: 80, required: true },
+      { name: "author_role", label: "Role", kind: "text", max: 80, help: "For example: Operations Manager" },
+      { name: "company", label: "Company", kind: "text", max: 80 },
+    ],
+    listTitle: (row) => text(row.author_name),
+    listSubtitle: (row) => excerpt(text(row.quote)),
+  },
+  experience: {
+    table: "experiences",
+    label: "experience entry",
+    plural: "Experience",
+    help: "Work history shown on the About page, grouped by person. The section stays hidden while nothing is published.",
+    paths: ["/about"],
+    fields: [
+      { name: "person", label: "Person", kind: "text", max: 80, help: "For example: Hasnain Zainulabdin. Entries with the same name are shown together." },
+      { name: "role", label: "Role", kind: "text", max: 120, required: true },
+      { name: "organization", label: "Organization", kind: "text", max: 120, required: true },
+      { name: "location", label: "Location", kind: "text", max: 80 },
+      { name: "period", label: "Period", kind: "text", max: 80, help: "For example: Aug 2023 – Present" },
+      { name: "description", label: "Description", kind: "textarea", max: 1000, rows: 5 },
+    ],
+    listTitle: (row) => `${text(row.role)} · ${text(row.organization)}`,
+    listSubtitle: (row) => [text(row.person), text(row.period)].filter(Boolean).join(" · "),
+  },
+} satisfies Record<string, ContentTypeDef>;
+
+export type ContentType = keyof typeof CONTENT_TYPES;
+export const CONTENT_TYPE_KEYS = Object.keys(CONTENT_TYPES) as ContentType[];
+
+export function isContentType(value: unknown): value is ContentType {
+  return typeof value === "string" && Object.hasOwn(CONTENT_TYPES, value);
+}
+
+/** Cache tag for one content type. The admin panel busts it after every write. */
+export const contentTag = (type: ContentType) => `content:${type}`;
+
+function fieldSchema(field: FieldDef) {
+  if (field.kind === "icon") {
+    return z.enum(PROJECT_ICON_NAMES).or(z.literal("")).default("").transform((value) => value || null);
+  }
+  const tooLong = `${field.label} is too long (at most ${field.max} characters)`;
+  // A required field gets NO default: in Zod 4 a default skips validation when the key is missing,
+  // which would let a required field through when it is absent altogether.
+  if (field.required) {
+    const missing = `${field.label} is required`;
+    return z.string({ error: missing }).trim().min(1, missing).max(field.max, tooLong);
+  }
+  return z.string().trim().max(field.max, tooLong).default("");
+}
+
+const schemas = Object.fromEntries(
+  CONTENT_TYPE_KEYS.map((type) => [
+    type,
+    z.object(Object.fromEntries(CONTENT_TYPES[type].fields.map((field) => [field.name, fieldSchema(field)]))),
+  ])
+) as Record<ContentType, z.ZodObject>;
+
+/** Validates form values (all strings) for one content type; the output is ready for the database. */
+export function parseContent(type: ContentType, values: Record<string, string>) {
+  return schemas[type].safeParse(values);
+}
+
+/** A database row as the strings the form works with. */
+export function contentToValues(type: ContentType, row: Row | null): Record<string, string> {
+  return Object.fromEntries(
+    CONTENT_TYPES[type].fields.map((field) => [field.name, row ? text(row[field.name]) : ""])
+  );
+}

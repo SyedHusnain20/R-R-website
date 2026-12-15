@@ -1,14 +1,36 @@
 import Hero from "@/components/Hero";
 import Services from "@/components/Services";
 import Projects from "@/components/Projects";
+import Testimonials from "@/components/Testimonials";
 import About from "@/components/About";
 import FAQ from "@/components/FAQ";
 import Contact from "@/components/Contact";
 import SmoothScroll from "@/components/SmoothScroll";
+import { FAQS } from "@/lib/faq";
+
+// Admin saves refresh this page at once. The hourly refresh also picks up
+// changes made directly in the Supabase dashboard.
+export const revalidate = 3600;
+
+// FAQ structured data belongs on the page that actually shows the FAQ.
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: FAQS.map(({ q, a }) => ({
+    "@type": "Question",
+    name: q,
+    acceptedAnswer: { "@type": "Answer", text: a },
+  })),
+};
 
 export default function Home() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
+      />
+
       {/* Lenis smooth scrolling + GSAP integration */}
       <SmoothScroll />
 
@@ -20,6 +42,9 @@ export default function Home() {
 
       {/* Technical Case Studies (Projects) - fetched on the server */}
       <Projects />
+
+      {/* Client quotes (hidden until the admin publishes one) */}
+      <Testimonials />
 
       {/* Founder Profiles & Stats Grid (About) */}
       <About />

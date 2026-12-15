@@ -68,26 +68,35 @@ function seedFallback(): Project[] {
     .sort((a, b) => a.sortOrder - b.sortOrder);
 }
 
+let warnedAboutSeed = false;
+
 /**
  * All published projects.
- * - Supabase configured: reads from the database (cached).
- * - Not configured, or the database is unreachable: falls back to the
- *   built-in seed list so the website never renders an empty section
- *   because of an outage. `degraded` is true in the unreachable case.
+ * - Supabase configured: reads from the database (cached). If the database
+ *   cannot be reached this THROWS. It never falls back to the seed list, so a
+ *   project you deleted or unpublished can't come back during an outage.
+ *   Next.js then keeps serving the last good page (and the last good data
+ *   cache), and a deploy made while the database is down fails instead of
+ *   shipping an empty or outdated Projects section.
+ * - Supabase not configured (env vars missing, e.g. a fresh local checkout):
+ *   uses the built-in seed list so the site still renders.
  */
-async function loadProjects(): Promise<{ projects: Project[]; degraded: boolean }> {
-  if (!isSupabaseConfigured()) return { projects: seedFallback(), degraded: false };
-
-  try {
-    return { projects: await fetchPublishedCached(), degraded: false };
-  } catch (err) {
-    console.error("[projects] Falling back to seed data:", err);
-    return { projects: seedFallback(), degraded: true };
+async function loadProjects(): Promise<Project[]> {
+  if (!isSupabaseConfigured()) {
+    if (!warnedAboutSeed && process.env.NODE_ENV === "production") {
+      warnedAboutSeed = true;
+      console.warn(
+        "[projects] NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY are missing. Showing the built-in seed projects."
+      );
+    }
+    return seedFallback();
   }
+
+  return fetchPublishedCached();
 }
 
 export async function getPublishedProjects(): Promise<Project[]> {
-  return (await loadProjects()).projects;
+  return loadProjects();
 }
 
 /** Published projects grouped by category, in display order. */
@@ -101,17 +110,13 @@ export async function getProjectsByCategory() {
 
 /**
  * One published project, or null when there is no such page.
- * Drafts are never returned. The Phase 5 draft preview should fetch with the
- * signed-in server client on an admin route and render <ProjectDetail />.
+ * Drafts are never returned (the admin preview page fetches them with the
+ * signed-in client). A database error is thrown, not turned into null, so a
+ * 404 can never be cached for a page that really exists.
  */
 export async function getProjectBySlug(slug: string): Promise<Project | null> {
-  const { projects, degraded } = await loadProjects();
-  const project = projects.find((p) => p.slug === slug) ?? null;
-
-  // During a database outage we can't know whether the project exists. Throwing
-  // (instead of returning null) stops a 404 from being cached for a real page.
-  if (!project && degraded) throw new Error(`Could not load project "${slug}"`);
-  return project;
+  const projects = await loadProjects();
+  return projects.find((p) => p.slug === slug) ?? null;
 }
 
 /**

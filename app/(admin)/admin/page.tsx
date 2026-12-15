@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AdminNav from "@/components/Admin/AdminNav";
 import { requireAdmin } from "@/lib/auth/session";
 import { CATEGORIES, CATEGORY_LIST, isCategoryKey } from "@/lib/categories";
 import type { ProjectRow } from "@/lib/types";
@@ -16,6 +17,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
   return (
     <main className="max-w-[820px] mx-auto px-5 py-10">
+      <AdminNav current="projects" />
       <div className="flex flex-wrap justify-between gap-3 mb-6">
         <div>
           <h1 className="font-headline text-3xl font-bold">Projects</h1>

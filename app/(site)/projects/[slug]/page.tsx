@@ -37,7 +37,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const url = `${baseUrl}/projects/${project.slug}`;
   const description = summarize(project);
-  const image = safeUrl(project.coverImage) ?? "/logo.png";
+  const cover = safeUrl(project.coverImage);
+  // Without a cover image the square site logo is used, and a big banner card
+  // would crop it, so fall back to the small "summary" card in that case.
+  const image = cover ?? "/logo.png";
 
   return {
     title: project.title,
@@ -53,7 +56,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       images: [{ url: image, alt: project.title }],
     },
     twitter: {
-      card: "summary_large_image",
+      card: cover ? "summary_large_image" : "summary",
       title: project.title,
       description,
       images: [image],

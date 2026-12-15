@@ -2,14 +2,11 @@ import * as z from "zod";
 import { CATEGORY_KEYS } from "@/lib/categories";
 import { PROJECT_ICON_NAMES } from "@/lib/icons";
 import { getVideoEmbedUrl, safeUrl } from "@/lib/media";
+import { splitPair } from "@/lib/pairs";
 import type { ProjectRow } from "@/lib/types";
 
 /** Shared by the admin form and the server action. Form values are all strings. */
 const lines = (v: string) => v.split("\n").map((s) => s.trim()).filter(Boolean);
-const pair = (line: string) => {
-  const [first, ...rest] = line.split("|");
-  return [first.trim(), rest.join("|").trim()];
-};
 export const slugify = (v: string) =>
   v.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
@@ -29,12 +26,16 @@ export const projectSchema = z
     cover_image: link,
     techs: list,
     description: text,
-    workflow_steps: list.transform((l) => l.map(pair).map(([title, description]) => ({ title, description }))),
+    workflow_steps: list
+      .transform((l) => l.map(splitPair).map(([title, description]) => ({ title, description })))
+      .refine((steps) => steps.every((s) => s.title), "Every workflow step needs a title"),
     workflow_image: link,
     problem: optional,
     solution: optional,
     results: optional,
-    metrics: list.transform((l) => l.map(pair).map(([value, label]) => ({ value, label }))),
+    metrics: list
+      .transform((l) => l.map(splitPair).map(([value, label]) => ({ value, label })))
+      .refine((metrics) => metrics.every((m) => m.value && m.label), "Every metric needs a value and a label"),
     video_url: optional.refine((v) => !v || getVideoEmbedUrl(v), "Use a YouTube or Vimeo link"),
     gallery_images: list.refine((l) => l.every((u) => safeUrl(u)), "Each gallery line must be a link"),
     presentation_url: link,

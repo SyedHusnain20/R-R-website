@@ -127,11 +127,15 @@ on conflict (id) do update
       file_size_limit = excluded.file_size_limit,
       allowed_mime_types = excluded.allowed_mime_types;
 
+-- The buckets are public, so image and PDF links work without any read policy.
+-- A broad public SELECT policy would also let anyone LIST every file name, so
+-- only the admin can read the object list (Storage needs it to delete files).
 drop policy if exists "Public can read project media" on storage.objects;
-create policy "Public can read project media"
+drop policy if exists "Admin can read project media" on storage.objects;
+create policy "Admin can read project media"
   on storage.objects for select
-  to anon, authenticated
-  using (bucket_id in ('project-images', 'project-files'));
+  to authenticated
+  using (bucket_id in ('project-images', 'project-files') and public.is_admin());
 
 drop policy if exists "Admin can upload project media" on storage.objects;
 create policy "Admin can upload project media"

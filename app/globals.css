@@ -48,6 +48,14 @@
   --spacing-unit: 4px;
 }
 
+/* Keyboard focus. Lives in the base layer, so any component can still override it. */
+@layer base {
+  :where(a, button, summary, select, textarea, input, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
 /* Custom styles & helpers */
 body {
   background-color: var(--background);

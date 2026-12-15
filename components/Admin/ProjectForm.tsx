@@ -5,52 +5,85 @@ import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
 import { createUploadUrl, saveProject } from "@/app/(admin)/admin/project-actions";
 import { CATEGORY_LIST } from "@/lib/categories";
+import { compressImage } from "@/lib/client/compress-image";
 import { PROJECT_ICON_NAMES } from "@/lib/icons";
 import { projectSchema } from "@/lib/project-schema";
+import MarkdownField from "./MarkdownField";
+import MediaField, { type MediaKind } from "./MediaField";
+import PairsEditor from "./PairsEditor";
+import { focusRing, inputClass } from "./styles";
 
-const input = "w-full mt-1 bg-surface-container-lowest border border-outline-variant rounded-sm px-3 py-2.5 text-base focus:border-primary focus:outline-none";
-
-type Kind = "image" | "file";
-type Field = [name: string, label: string, rows?: number, upload?: Kind];
+type Field =
+  | { type: "text"; name: string; label: string }
+  | { type: "textarea"; name: string; label: string; rows: number }
+  | { type: "markdown"; name: string; label: string; rows: number }
+  | { type: "pairs"; name: string; label: string; first: string; second: string; add: string; long?: boolean }
+  | { type: "image" | "file" | "images"; name: string; label: string };
 
 const SECTIONS: [string, Field[]][] = [
-  ["Basics", [["title", "Title"], ["slug", "Slug (leave blank to create from title)"], ["tagline", "Tagline", 2], ["tag", "Card tag"], ["cover_image", "Cover image", 0, "image"], ["techs", "Tech stack (one per line)", 4]]],
-  ["Overview", [["description", "Description (Markdown)", 10]]],
-  ["Workflow", [["workflow_steps", "Steps, one per line: Title | Description", 6], ["workflow_image", "Workflow diagram", 0, "image"]]],
-  ["Case study", [["problem", "Problem (Markdown)", 5], ["solution", "Solution (Markdown)", 5], ["results", "Results (Markdown)", 5], ["metrics", "Metrics, one per line: Value | Label", 3]]],
-  ["Media", [["video_url", "Video link (YouTube or Vimeo)"], ["gallery_images", "Gallery images (one link per line)", 4, "image"]]],
-  ["Resources", [["presentation_url", "Presentation (PDF or PPTX)", 0, "file"], ["live_url", "Live link"], ["repo_url", "Repository link"], ["client", "Client"], ["year", "Year"]]],
+  ["Basics", [
+    { type: "text", name: "title", label: "Title" },
+    { type: "text", name: "slug", label: "Slug (leave blank to create from title)" },
+    { type: "textarea", name: "tagline", label: "Tagline", rows: 2 },
+    { type: "text", name: "tag", label: "Card tag" },
+    { type: "image", name: "cover_image", label: "Cover image" },
+    { type: "textarea", name: "techs", label: "Tech stack (one per line)", rows: 4 },
+  ]],
+  ["Overview", [
+    { type: "markdown", name: "description", label: "Description (Markdown)", rows: 10 },
+  ]],
+  ["Workflow", [
+    { type: "pairs", name: "workflow_steps", label: "Workflow steps", first: "Title", second: "Description", add: "Add step", long: true },
+    { type: "image", name: "workflow_image", label: "Workflow diagram" },
+  ]],
+  ["Case study", [
+    { type: "markdown", name: "problem", label: "Problem (Markdown)", rows: 5 },
+    { type: "markdown", name: "solution", label: "Solution (Markdown)", rows: 5 },
+    { type: "markdown", name: "results", label: "Results (Markdown)", rows: 5 },
+    { type: "pairs", name: "metrics", label: "Metrics", first: "Value", second: "Label", add: "Add metric" },
+  ]],
+  ["Media", [
+    { type: "text", name: "video_url", label: "Video link (YouTube or Vimeo)" },
+    { type: "images", name: "gallery_images", label: "Gallery images" },
+  ]],
+  ["Resources", [
+    { type: "file", name: "presentation_url", label: "Presentation (PDF or PPTX)" },
+    { type: "text", name: "live_url", label: "Live link" },
+    { type: "text", name: "repo_url", label: "Repository link" },
+    { type: "text", name: "client", label: "Client" },
+    { type: "text", name: "year", label: "Year" },
+  ]],
 ];
+
+const MB = 1024 * 1024;
 
 export default function ProjectForm({ id, values, published }: { id: string | null; values: Record<string, string>; published: boolean }) {
   const [message, setMessage] = useState("");
-  const [uploading, setUploading] = useState(false);
+  const [uploads, setUploads] = useState(0);
   const [pending, startTransition] = useTransition();
+  const uploading = uploads > 0;
 
-  async function upload(picker: HTMLInputElement, name: string, kind: Kind) {
-    const file = picker.files?.[0];
-    const field = picker.form?.elements.namedItem(name) as HTMLInputElement | null;
-    if (!file || !field) return;
-    const limit = kind === "image" ? 5 : 25;
-    if (file.size > limit * 1024 * 1024) return setMessage(`That file is over ${limit} MB.`);
-
-    setUploading(true);
-    setMessage("Uploading...");
+  /** Shrinks images, sends the file straight to Storage and returns its public link. */
+  async function uploadFile(file: File, kind: MediaKind): Promise<string> {
+    setUploads((n) => n + 1);
     try {
-      const target = await createUploadUrl(kind === "image" ? "project-images" : "project-files", file.name);
-      if (!target.uploadUrl) throw new Error(target.error);
+      const ready = kind === "image" ? await compressImage(file) : file;
+      const limit = kind === "image" ? 5 : 25;
+      if (ready.size > limit * MB) {
+        throw new Error(`${file.name} is over ${limit} MB${kind === "image" ? " even after shrinking" : ""}`);
+      }
+
+      const target = await createUploadUrl(kind === "image" ? "project-images" : "project-files", ready.name);
+      if (!target.uploadUrl || !target.publicUrl) throw new Error(target.error ?? "could not get an upload link");
+
       const body = new FormData();
       body.append("cacheControl", "3600");
-      body.append("", file);
+      body.append("", ready);
       const res = await fetch(target.uploadUrl, { method: "PUT", body });
       if (!res.ok) throw new Error(`Storage refused the file (${res.status})`);
-      field.value = name === "gallery_images" && field.value ? `${field.value.trim()}\n${target.publicUrl}` : target.publicUrl;
-      setMessage("Uploaded. Save the project to keep it.");
-    } catch (error) {
-      setMessage(`Upload failed: ${error instanceof Error ? error.message : "unknown error"}`);
+      return target.publicUrl;
     } finally {
-      setUploading(false);
-      picker.value = "";
+      setUploads((n) => n - 1);
     }
   }
 
@@ -87,35 +120,54 @@ export default function ProjectForm({ id, values, published }: { id: string | nu
           {index === 0 && (
             <>
               <label className="block text-sm mt-4">Category
-                <select name="category" defaultValue={values.category} className={input}>
+                <select name="category" defaultValue={values.category} className={inputClass}>
                   {CATEGORY_LIST.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}
                 </select>
               </label>
               <label className="block text-sm mt-4">Icon (used when there is no cover image)
-                <select name="icon" defaultValue={values.icon ?? ""} className={input}>
+                <select name="icon" defaultValue={values.icon ?? ""} className={inputClass}>
                   <option value="">Default</option>
                   {PROJECT_ICON_NAMES.map((n) => <option key={n}>{n}</option>)}
                 </select>
               </label>
             </>
           )}
-          {fields.map(([name, label, rows, kind]) => (
-            <div key={name} className="mt-4">
-              <label className="block text-sm">{label}
-                {rows ? (
-                  <textarea name={name} rows={rows} defaultValue={values[name]} className={input} />
-                ) : (
-                  <input name={name} defaultValue={values[name]} className={input} />
-                )}
-              </label>
-              {kind && (
-                <input
-                  type="file"
-                  aria-label={`Upload: ${label}`}
-                  accept={kind === "image" ? "image/jpeg,image/png,image/webp,image/avif,image/gif" : ".pdf,.pptx"}
+          {fields.map((field) => (
+            <div key={field.name} className="mt-4">
+              {field.type === "text" && (
+                <label className="block text-sm">{field.label}
+                  <input name={field.name} defaultValue={values[field.name]} className={inputClass} />
+                </label>
+              )}
+              {field.type === "textarea" && (
+                <label className="block text-sm">{field.label}
+                  <textarea name={field.name} rows={field.rows} defaultValue={values[field.name]} className={inputClass} />
+                </label>
+              )}
+              {field.type === "markdown" && (
+                <MarkdownField name={field.name} label={field.label} rows={field.rows} defaultValue={values[field.name] ?? ""} />
+              )}
+              {field.type === "pairs" && (
+                <PairsEditor
+                  name={field.name}
+                  label={field.label}
+                  first={field.first}
+                  second={field.second}
+                  addLabel={field.add}
+                  longSecond={field.long}
+                  defaultValue={values[field.name] ?? ""}
+                />
+              )}
+              {(field.type === "image" || field.type === "file" || field.type === "images") && (
+                <MediaField
+                  name={field.name}
+                  label={field.label}
+                  kind={field.type === "file" ? "file" : "image"}
+                  multiple={field.type === "images"}
+                  defaultValue={values[field.name] ?? ""}
+                  upload={uploadFile}
                   disabled={uploading}
-                  onChange={(e) => upload(e.currentTarget, name, kind)}
-                  className="mt-2 text-xs max-w-full"
+                  onMessage={setMessage}
                 />
               )}
             </div>
@@ -126,7 +178,7 @@ export default function ProjectForm({ id, values, published }: { id: string | nu
       <p role="alert" className="text-secondary text-sm empty:hidden">{message}</p>
       <div className="flex flex-wrap gap-3">
         {buttons.map(([value, label]) => (
-          <button key={value} value={value} disabled={pending || uploading} className="border border-primary rounded-sm px-4 py-3 text-sm cursor-pointer disabled:opacity-60">
+          <button key={value} value={value} disabled={pending || uploading} className={`border border-primary rounded-sm px-4 py-3 text-sm cursor-pointer disabled:opacity-60 ${focusRing}`}>
             {label}
           </button>
         ))}

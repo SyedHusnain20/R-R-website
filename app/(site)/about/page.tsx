@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { Target, ShieldCheck, Rocket, Users } from "lucide-react";
+import Experience from "@/components/Experience";
 
 export const metadata: Metadata = {
   title: "About Us — Meet the Founders",
@@ -18,6 +19,9 @@ export const metadata: Metadata = {
     type: "website",
   },
 };
+
+// Admin saves refresh this page at once; the hourly refresh also picks up edits made in Supabase.
+export const revalidate = 3600;
 
 export default function AboutPage() {
   const founders = [
@@ -119,6 +123,9 @@ export default function AboutPage() {
           })}
         </div>
       </section>
+
+      {/* Work history (hidden until the admin publishes an entry) */}
+      <Experience />
 
       {/* Values */}
       <section className="px-5 md:px-[64px] max-w-[1280px] mx-auto pb-24">
