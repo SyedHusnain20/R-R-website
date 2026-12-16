@@ -18,6 +18,13 @@ Things the code cannot check for you. Go through them once after setting up, and
 - [ ] **No service-role key anywhere.** It must not be in `.env.local`, in Vercel, or in the code. The site only needs the anon / publishable key.
 - [ ] **Backups.** Open Database → Backups and see what your plan includes. The free plan has no automatic daily backups you can restore from yourself, so export your data now and then (Table Editor → `projects` → Export CSV) and keep your uploaded files' originals.
 
+## Contact messages
+
+- [ ] **Run `supabase/phase9c-contact.sql` once.**
+- [ ] **Treat messages as untrusted.** Anyone can send them: be careful with links and requests inside a message.
+- [ ] **Spam limits are basic.** The hidden spam field and the 5-per-15-minutes limit work on the website form only (and the limit is in memory). Someone who copies the public anon key could add rows directly; the database still limits their length. If spam appears, add a CAPTCHA (for example Cloudflare Turnstile).
+- [ ] **Delete old messages** you no longer need, and delete a person's messages if they ask.
+
 ## Repository
 
 - [ ] `.env.local` is never committed (it is in `.gitignore`). If a key was ever committed or pasted somewhere public, rotate it in the Supabase / Resend / Groq dashboard.

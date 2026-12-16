@@ -3,7 +3,7 @@
 The public website of R&R Digital Solutions, with a password-protected admin panel for managing the **Projects** (case studies) shown on it. Content changes need no code: sign in at `/admin`, edit, publish.
 
 - **Public site:** home page, About, legal pages, and one detail page per project (`/projects/<slug>`).
-- **Admin panel:** `/admin`. Create, edit, preview, publish / unpublish, reorder and delete projects; upload images and presentations. The same tabs also manage **Services**, **Process steps**, **Testimonials**, **Experience** and the **FAQ**.
+- **Admin panel:** `/admin`. Create, edit, preview, publish / unpublish, reorder and delete projects; upload images and presentations. The same tabs also manage **Services**, **Process steps**, **Testimonials**, **Experience**, the **FAQ** and the **Chatbot** knowledge, and the **Inbox** shows contact form messages.
 - **Owner guide:** [docs/admin-guide.md](docs/admin-guide.md) (how to add a project).
 - **Security checklist:** [docs/security-checklist.md](docs/security-checklist.md) (things to check in Supabase and Vercel).
 
@@ -31,7 +31,7 @@ Put them in `.env.local` for local work and in **Vercel → Project → Settings
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Projects database, admin login | Supabase → Project Settings → API |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Projects database, admin login | The anon / publishable key. Never use the service-role key. |
-| `RESEND_API_KEY` | Contact form | |
+| `RESEND_API_KEY` | Contact form email | Messages are also saved to the admin Inbox |
 | `CONTACT_EMAIL_TO` | Contact form | Where inquiries are delivered |
 | `GROQ_API_KEY` | Chatbot | |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Analytics (optional) | e.g. `G-XXXXXXXXXX` |
@@ -60,8 +60,13 @@ Before pushing a change, run `npx tsc --noEmit`, `npm run lint`, `npm run check`
 | Testimonials | Home page (hidden until one is published) | Testimonials |
 | Experience | About page (hidden until one is published) | Experience |
 | FAQ ("System Clarifications") and its search-engine markup | Home page (hidden while nothing is published) | FAQ |
+| What the chatbot knows | Chat widget | Chatbot |
 
 Services, Process steps and the FAQ start with the original wording. Testimonials and Experience start empty on purpose: nothing is invented, and their sections stay hidden until you publish a real entry. The simple sections are all built from one list in `lib/content/registry.ts` (fields, limits, validation); to add another, add an entry there, a table in SQL, and the public component.
+
+## Contact form
+
+A message is saved to the `contact_messages` table (the admin **Inbox**) first, then emailed through Resend. The visitor sees success if at least one of the two worked; the other failure is written to the server log. Visitors can only add messages, never read them. The form has a hidden spam trap and a limit of 5 messages per visitor every 15 minutes. Databases set up before Phase 9c need `supabase/phase9c-contact.sql` once.
 
 ## How the projects work
 

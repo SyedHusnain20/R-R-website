@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { knowledgeBase, type KnowledgeChunk } from "@/lib/chatbot/knowledge";
 import { CONTENT_TYPES, CONTENT_TYPE_KEYS, contentTag, type ContentType } from "@/lib/content/registry";
 import { SEED_PROCESS_STEPS, SEED_SERVICES } from "@/lib/content-seed";
 import { FAQS, type FaqItem } from "@/lib/faq";
@@ -62,12 +63,19 @@ const mappers = {
     description: str(r.description),
   }),
   faqs: (r: Row): Faq => ({ id: str(r.id), q: str(r.question), a: str(r.answer) }),
+  "chatbot-knowledge": (r: Row): KnowledgeChunk => ({
+    id: str(r.id),
+    title: str(r.title),
+    keywords: Array.isArray(r.keywords) ? r.keywords.map(str) : [],
+    content: str(r.content),
+  }),
 } satisfies Record<ContentType, (row: Row) => unknown>;
 
 /** Built-in content for the sections that existed before Phase 9. Testimonials and Experience have none. */
 const SEEDS: Partial<Record<ContentType, Row[]>> = {
   services: SEED_SERVICES.map((s, i) => ({ id: `seed-service-${i}`, ...s })),
   "process-steps": SEED_PROCESS_STEPS.map((s, i) => ({ id: `seed-step-${i}`, ...s })),
+  "chatbot-knowledge": knowledgeBase.map((chunk) => ({ ...chunk })),
   faqs: FAQS.map(({ q, a }, i) => ({ id: `seed-faq-${i}`, question: q, answer: a })),
 };
 
@@ -152,4 +160,8 @@ export async function getExperiences(): Promise<Experience[]> {
 
 export async function getFaqs(): Promise<Faq[]> {
   return (await load("faqs")).map(mappers.faqs);
+}
+
+export async function getChatbotKnowledge(): Promise<KnowledgeChunk[]> {
+  return (await load("chatbot-knowledge")).map(mappers["chatbot-knowledge"]);
 }

@@ -51,3 +51,14 @@ the public pages.
 
 If you change the built-in text in `lib/content-seed.ts` or `lib/faq.ts`, regenerate the
 seed with `npm run db:seed-sql`.
+
+## Phase 9c: Contact inbox
+
+If you ran `phase9-schema.sql` before Phase 9c, run `phase9c-contact.sql` once. It lets the
+inbox save WhatsApp numbers and every project type the form offers.
+
+## Phase 9d: Chatbot knowledge
+
+Run `phase9d-seed.sql` once, **before** deploying the Phase 9d code. It copies the chatbot's
+original text into `chatbot_knowledge` (a table that already has rows is left alone). If the
+table exists but has no published entries, the bot has nothing to answer from.

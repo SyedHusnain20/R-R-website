@@ -1,16 +1,14 @@
 // lib/chatbot/knowledge.ts
 //
-// Static knowledge base for the R&R Digital Solutions chatbot.
+// The original knowledge base of the R&R Digital Solutions chatbot.
 //
-// Why not a vector DB? This corpus is small (a handful of sections) and
-// changes rarely. Standing up embeddings + a vector store (FAISS/Pinecone/etc)
-// adds infra and latency for close to zero retrieval-quality benefit at this
-// size. Instead we do lightweight keyword-based retrieval over these chunks
-// (see retrieval.ts) — same "retrieve relevant context, then generate" RAG
-// pattern, without the extra moving parts.
+// The live knowledge is edited in the admin panel (table `chatbot_knowledge`).
+// These entries seed that table and are used only when Supabase is not
+// configured or the table does not exist yet (see lib/content.ts).
 //
-// To update what the bot knows: edit the `content` fields below. Keep each
-// chunk focused on one topic so retrieval stays accurate.
+// Why not a vector DB? The corpus is small and changes rarely, so keyword
+// retrieval (see retrieval.ts) is enough: "retrieve relevant context, then
+// generate", without the extra moving parts.
 
 export interface KnowledgeChunk {
   id: string;
@@ -27,7 +25,7 @@ export const knowledgeBase: KnowledgeChunk[] = [
       "company", "about", "r&r", "rr", "digital solutions", "who are you",
       "what is r&r", "history", "founded", "mission", "stats", "clients",
     ],
-    content: `R&R Digital Solutions is a technology studio founded by industry veterans with a combined 10+ years in systems architecture and digital product strategy. The company was born out of a desire to bring high-level engineering precision to companies of all sizes. R&R has delivered 200+ successful deployments globally and maintains a 98% client retention rate. The company focuses on AI & automation, data analytics, full-stack development, and digital transformation for businesses of every size.`,
+    content: `R&R Digital Solutions is a technology studio founded by industry veterans with a combined 10+ years in systems architecture and digital product strategy. The company was born out of a desire to bring high-level engineering precision to companies of all sizes. R&R has delivered 15 successful deployments globally and maintains a 98% client retention rate. The company focuses on AI & automation, data analytics, full-stack development, and digital transformation for businesses of every size.`,
   },
   {
     id: "founder-sheroz",

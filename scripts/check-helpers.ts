@@ -5,6 +5,11 @@
  */
 import assert from "node:assert/strict";
 import { CONTENT_TYPES, CONTENT_TYPE_KEYS, contentToValues, isContentType, parseContent } from "../lib/content/registry";
+import { knowledgeBase } from "../lib/chatbot/knowledge";
+import { retrieveRelevantChunks } from "../lib/chatbot/retrieval";
+import { escapeHtml, isPhone, PROJECT_TYPES, replyLink } from "../lib/contact";
+import { contactSchema } from "../lib/schema";
+import { createThrottle } from "../lib/throttle";
 import { fitWithin } from "../lib/client/compress-image";
 import { parsePairs, serializePairs } from "../lib/pairs";
 import { projectSchema, slugify } from "../lib/project-schema";
@@ -167,6 +172,53 @@ check("FAQ needs a question and an answer, within the database limits", () => {
   assert.equal(parseContent("faqs", { question: "q".repeat(200), answer: "a".repeat(1000) }).success, true);
   assert.equal(parseContent("faqs", { question: "q".repeat(201), answer: "a" }).success, false);
   assert.equal(parseContent("faqs", { question: "q", answer: "a".repeat(1001) }).success, false);
+});
+
+// ---------- contact form and inbox ----------
+const inquiry = { name: "Test", email: "a@b.co", projectType: "AI Automation", message: "hello there friend" };
+
+check("every project type offered by the form is accepted", () => {
+  for (const projectType of PROJECT_TYPES) {
+    assert.equal(contactSchema.safeParse({ ...inquiry, projectType }).success, true, projectType);
+  }
+});
+
+check("contact accepts an email or a phone number, and has length limits", () => {
+  for (const email of ["a@b.co", "03001234567", "+92 300 1234567"]) {
+    assert.equal(contactSchema.safeParse({ ...inquiry, email }).success, true, email);
+  }
+  for (const email of ["", "hello", "123", "a@b", "-------"]) {
+    assert.equal(contactSchema.safeParse({ ...inquiry, email }).success, false, email);
+  }
+  assert.equal(contactSchema.safeParse({ ...inquiry, name: "x".repeat(201) }).success, false);
+  assert.equal(contactSchema.safeParse({ ...inquiry, message: "x".repeat(5001) }).success, false);
+});
+
+check("visitor text is escaped for the email and encoded in reply links", () => {
+  assert.equal(escapeHtml(`<a href="x">'&`), "&lt;a href=&quot;x&quot;&gt;&#39;&amp;");
+  assert.equal(replyLink("0300 1234567", "Data Analytics").href, "https://wa.me/923001234567");
+  assert.equal(replyLink("+44 20 7946 0958", "Data Analytics").href, "https://wa.me/442079460958");
+  assert.equal(isPhone("a@b.co"), false);
+  assert.ok(!replyLink("a@b.co?bcc=evil@x.com", "AI Automation").href.includes("?bcc="));
+});
+
+check("rate limit allows the maximum, then blocks only that visitor", () => {
+  const limit = createThrottle(2, 60000);
+  assert.deepEqual([limit.register("a"), limit.register("a"), limit.register("a"), limit.register("b")], [0, 0, 1, 0]);
+});
+
+// ---------- chatbot knowledge ----------
+check("chatbot keywords are stored as a clean list and shown as text again", () => {
+  const parsed = parseContent("chatbot-knowledge", { title: "T", content: "C", keywords: " price, cost\nprice,, how much " });
+  assert.ok(parsed.success);
+  assert.deepEqual(parsed.data.keywords, ["price", "cost", "how much"]);
+  assert.equal(contentToValues("chatbot-knowledge", { keywords: ["a", "b c"] }).keywords, "a, b c");
+});
+
+check("chatbot retrieval picks the matching entry, else the first one, else nothing", () => {
+  assert.equal(retrieveRelevantChunks("how do I contact you by email", knowledgeBase)[0].id, "contact");
+  assert.deepEqual(retrieveRelevantChunks("zzz", knowledgeBase).map((c) => c.id), ["company-overview"]);
+  assert.deepEqual(retrieveRelevantChunks("zzz", []), []);
 });
 
 console.log(`All ${passed} checks passed.`);

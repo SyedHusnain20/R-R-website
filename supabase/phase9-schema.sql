@@ -102,9 +102,12 @@ create table if not exists public.chatbot_knowledge (
 create table if not exists public.contact_messages (
   id           uuid primary key default gen_random_uuid(),
   name         text not null check (char_length(name) between 2 and 200),
-  email        text not null check (char_length(email) between 3 and 320 and email like '%_@_%'),
+  -- An email address or a phone / WhatsApp number.
+  email        text not null check (char_length(email) between 3 and 320
+                                    and (email like '%_@_%' or email ~ '^[+]?[0-9 ().-]{7,25}$')),
   project_type text not null
-                 check (project_type in ('AI Automation', 'Custom Development', 'Data Analytics', 'Digital Strategy')),
+                 check (project_type in ('AI Automation', 'Custom Software Development', 'Data Analytics', 'Digital Strategy',
+                                  'Web Application', 'Custom Chatbots', 'Custom Development')),
   message      text not null check (char_length(message) between 10 and 5000),
   status       text not null default 'new' check (status in ('new', 'read', 'archived')),
   created_at   timestamptz not null default now()

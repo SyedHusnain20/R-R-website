@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { MapPin, Mail, Loader2, CheckCircle, AlertTriangle } from "lucide-react";
 import type { SVGProps } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { PROJECT_TYPES } from "@/lib/contact";
 import { contactSchema, type ContactInput } from "@/lib/schema";
 import { submitContactForm } from "@/app/actions/contact";
 
@@ -190,6 +191,11 @@ export default function Contact() {
         {/* Right Column: Contact Form */}
         <div className="glass-card p-6 sm:p-8 lg:p-12 rounded-md shadow-2xl shadow-black/45">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+            {/* Spam trap: off screen and skipped by keyboard and screen readers */}
+            <div aria-hidden="true" className="absolute -left-[9999px] h-0 overflow-hidden">
+              <input type="text" tabIndex={-1} autoComplete="off" {...register("hp")} />
+            </div>
+
             {/* Full Name */}
             <div className="space-y-2">
               <label className="font-mono-custom text-xs text-primary uppercase font-semibold tracking-wider">
@@ -199,6 +205,7 @@ export default function Contact() {
                 type="text"
                 placeholder="Your name"
                 {...register("name")}
+                maxLength={200}
                 className="w-full bg-surface-container-high border-b-2 border-primary focus:border-secondary focus:ring-0 text-on-surface p-4 transition-colors border-t-0 border-l-0 border-r-0 outline-none rounded-t-sm"
               />
               {errors.name && (
@@ -212,7 +219,9 @@ export default function Contact() {
                 Your contact, Any
               </label>
               <input
-                type="email"
+                type="text"
+                autoComplete="email"
+                maxLength={320}
                 placeholder="Email or Whastapp number"
                 {...register("email")}
                 className="w-full bg-surface-container-high border-b-2 border-primary focus:border-secondary focus:ring-0 text-on-surface p-4 transition-colors border-t-0 border-l-0 border-r-0 outline-none rounded-t-sm"
@@ -231,13 +240,9 @@ export default function Contact() {
                 {...register("projectType")}
                 className="w-full bg-surface-container-high border-b-2 border-primary focus:border-secondary focus:ring-0 text-on-surface p-4 transition-colors border-t-0 border-l-0 border-r-0 outline-none rounded-t-sm appearance-none cursor-pointer"
               >
-                <option value="AI Automation">AI Automation</option>
-                <option value="Custom Software Development">Custom Software Development</option>
-                <option value="Data Analytics">Data Analytics</option>
-                <option value="Digital Strategy">Digital Strategy</option>
-                <option value="Web Application">Web Application</option>
-                <option value="Custom Chatbots">Custom Chatbots</option>
-
+                {PROJECT_TYPES.map((type) => (
+                  <option key={type} value={type}>{type}</option>
+                ))}
               </select>
               {errors.projectType && (
                 <p className="text-red-400 text-xs mt-1 font-mono-custom">{errors.projectType.message}</p>
@@ -253,6 +258,7 @@ export default function Contact() {
                 placeholder="Tell us about your technical challenges..."
                 rows={4}
                 {...register("message")}
+                maxLength={5000}
                 className="w-full bg-surface-container-high border-b-2 border-primary focus:border-secondary focus:ring-0 text-on-surface p-4 transition-colors border-t-0 border-l-0 border-r-0 outline-none rounded-t-sm resize-none"
               ></textarea>
               {errors.message && (

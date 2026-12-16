@@ -63,7 +63,7 @@ export default function ContentForm({
               {field.label}
               {field.required && <span className="text-secondary"> *</span>}
             </label>
-            {field.kind === "textarea" ? (
+            {field.kind === "textarea" || field.kind === "keywords" ? (
               <textarea
                 id={fieldId}
                 name={field.name}

@@ -10,7 +10,7 @@
 // chunk, and at query time embed the user's message and rank by cosine
 // similarity. The rest of the pipeline (route.ts) doesn't need to change.
 
-import { knowledgeBase, type KnowledgeChunk } from "./knowledge";
+import type { KnowledgeChunk } from "./knowledge";
 
 function tokenize(text: string): string[] {
   return text
@@ -22,16 +22,18 @@ function tokenize(text: string): string[] {
 
 /**
  * Scores every chunk against the query and returns the top `limit` chunks,
- * ranked by relevance. Falls back to returning the company-overview chunk
- * if nothing scores above zero, so the model always has some grounding.
+ * ranked by relevance. If nothing scores above zero it returns the FIRST chunk
+ * (the company overview, in the original order), so the model always has some
+ * grounding.
  */
 export function retrieveRelevantChunks(
   query: string,
+  chunks: KnowledgeChunk[],
   limit = 3
 ): KnowledgeChunk[] {
   const queryTokens = new Set(tokenize(query));
 
-  const scored = knowledgeBase.map((chunk) => {
+  const scored = chunks.map((chunk) => {
     let score = 0;
     for (const keyword of chunk.keywords) {
       const keywordTokens = tokenize(keyword);
@@ -52,10 +54,7 @@ export function retrieveRelevantChunks(
 
   const top = scored.filter((s) => s.score > 0).slice(0, limit);
 
-  if (top.length === 0) {
-    const overview = knowledgeBase.find((c) => c.id === "company-overview");
-    return overview ? [overview] : knowledgeBase.slice(0, limit);
-  }
+  if (top.length === 0) return chunks.slice(0, 1);
 
   return top.map((s) => s.chunk);
 }

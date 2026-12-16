@@ -3,13 +3,15 @@ import { PROJECT_ICON_NAMES } from "@/lib/icons";
 
 /**
  * Describes every simple "list of things" the admin can edit (Services,
- * Process steps, Testimonials, Experience, FAQ). The admin form, the validation and
+ * Process steps, Testimonials, Experience, FAQ, Chatbot knowledge).
+ * The admin form, the validation and
  * the server actions are all built from this one list, so adding another
  * section later means adding an entry here (plus its table and public page).
  *
  * Pure data: safe to import from both server and client code.
  */
-export type FieldKind = "text" | "textarea" | "icon";
+/** "keywords" is typed as text (commas or new lines) and stored as a list. */
+export type FieldKind = "text" | "textarea" | "icon" | "keywords";
 
 export interface FieldDef {
   name: string;
@@ -112,6 +114,20 @@ export const CONTENT_TYPES = {
     listTitle: (row) => text(row.question),
     listSubtitle: (row) => excerpt(text(row.answer)),
   },
+  "chatbot-knowledge": {
+    table: "chatbot_knowledge",
+    label: "knowledge entry",
+    plural: "Chatbot",
+    help: "What the website chatbot knows. It answers only from published entries. The first entry in the list is used when a question matches no keywords, so keep the company overview on top.",
+    paths: [], // used by the chat API only, no public page to refresh
+    fields: [
+      { name: "title", label: "Title", kind: "text", max: 120, required: true },
+      { name: "keywords", label: "Keywords", kind: "keywords", max: 1500, rows: 4, help: "Words or phrases a visitor might type, separated by commas or new lines." },
+      { name: "content", label: "What the bot should know", kind: "textarea", max: 4000, required: true, rows: 10 },
+    ],
+    listTitle: (row) => text(row.title),
+    listSubtitle: (row) => excerpt(text(row.content)),
+  },
 } satisfies Record<string, ContentTypeDef>;
 
 export type ContentType = keyof typeof CONTENT_TYPES;
@@ -129,6 +145,11 @@ function fieldSchema(field: FieldDef) {
     return z.enum(PROJECT_ICON_NAMES).or(z.literal("")).default("").transform((value) => value || null);
   }
   const tooLong = `${field.label} is too long (at most ${field.max} characters)`;
+  if (field.kind === "keywords") {
+    return z.string().max(field.max, tooLong).default("").transform((value) => [
+      ...new Set(value.split(/[,\n]/).map((word) => word.trim()).filter(Boolean)),
+    ]);
+  }
   // A required field gets NO default: in Zod 4 a default skips validation when the key is missing,
   // which would let a required field through when it is absent altogether.
   if (field.required) {
@@ -153,6 +174,9 @@ export function parseContent(type: ContentType, values: Record<string, string>) 
 /** A database row as the strings the form works with. */
 export function contentToValues(type: ContentType, row: Row | null): Record<string, string> {
   return Object.fromEntries(
-    CONTENT_TYPES[type].fields.map((field) => [field.name, row ? text(row[field.name]) : ""])
+    CONTENT_TYPES[type].fields.map((field) => {
+      const value = row?.[field.name];
+      return [field.name, Array.isArray(value) ? value.join(", ") : text(value)];
+    })
   );
 }

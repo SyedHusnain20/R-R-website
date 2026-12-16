@@ -85,6 +85,26 @@ Use the tabs at the top of the admin (**Services**, **Process steps**, **Testimo
 
 Drafts are never shown to visitors, and changes appear on the website as soon as you save.
 
+## Chatbot (what the bot knows)
+
+The **Chatbot** tab holds the facts the website assistant answers from. Each entry has a title, keywords and the text.
+
+- The bot picks up to 3 published entries whose keywords or title words appear in the visitor's question. Add the words people would really type.
+- If nothing matches, it uses the **first** entry in the list, so keep the company overview on top.
+- Changes apply to the next question after you save.
+- The bot does **not** read the Services, Projects or FAQ tabs. When those change, update its entries too.
+- Keyword matching works with English letters and numbers only.
+
+## Inbox (contact form messages)
+
+The **Inbox** tab lists messages from the website, newest first. The number on the tab is how many are unread.
+
+- **Open** shows the whole message and marks it read.
+- **Reply by email** opens your email program. **Reply on WhatsApp** appears when the visitor left a number; a number starting with 0 is treated as a Pakistani number, so check it for visitors from abroad.
+- **Mark as unread**, **Archive** (moves it to the **Archived** view) and **Delete → Confirm delete** (permanent).
+
+You still get each message by email as before. Times are shown in Pakistan time.
+
 ## Markdown cheat sheet
 
 ```

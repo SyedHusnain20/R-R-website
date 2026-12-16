@@ -8,8 +8,9 @@
 // 4. Stream the reply back to the client as plain text chunks.
 
 import { retrieveRelevantChunks } from "@/lib/chatbot/retrieval";
+import { getChatbotKnowledge } from "@/lib/content";
 
-export const runtime = "edge";
+// Node.js runtime (the default), so an admin save clears the cached knowledge at once.
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -53,7 +54,13 @@ export async function POST(req: Request) {
       return new Response("No user message found.", { status: 400 });
     }
 
-    const relevantChunks = retrieveRelevantChunks(lastUserMessage.content, 3);
+    // If the database cannot be read and nothing is cached, answer with no context
+    // (the bot then points to the Contact form) instead of using outdated text.
+    const knowledge = await getChatbotKnowledge().catch((error) => {
+      console.error("[chat] Could not read the chatbot knowledge:", error);
+      return [];
+    });
+    const relevantChunks = retrieveRelevantChunks(lastUserMessage.content, knowledge, 3);
     const contextBlock = relevantChunks
       .map((c) => `### ${c.title}\n${c.content}`)
       .join("\n\n");
