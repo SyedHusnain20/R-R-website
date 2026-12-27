@@ -19,7 +19,7 @@ export default function Hero() {
   useEffect(() => {
     // GSAP Entrance Animations
     const tl = gsap.timeline({ defaults: { ease: "power3.out", duration: 1 } });
-    
+
     tl.fromTo(
       badgeRef.current,
       { opacity: 0, y: 15 },
@@ -88,7 +88,7 @@ export default function Hero() {
             ref={textRef}
             className="font-body text-on-surface-variant text-base sm:text-lg max-w-2xl mb-10 leading-relaxed"
           >
-            Pioneering digital transformation through bespoke AI automation and world-class software architecture.
+            We engineer custom AI applications, RAG assistants, and Microsoft-stack automation that turn manual operational bottlenecks into reliable, measurable systems.
           </p>
 
           <div ref={buttonsRef} className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">

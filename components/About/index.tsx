@@ -112,7 +112,7 @@ export default function About() {
                   <Image
                     fill
                     sizes="(max-width: 640px) 80px, (max-width: 768px) 112px, 128px"
-                    className="object-cover rounded-full grayscale hover:grayscale-0 transition-all duration-500 cursor-pointer"
+                    className="object-cover object-top rounded-full grayscale hover:grayscale-0 transition-all duration-500 cursor-pointer"
                     alt="Hasnain Zainulabdin — Co-Founder of R&R Digital Solutions, Chief Technology/Production Officer"
                     src="/hasnain-portrait.png"
                   />

@@ -24,9 +24,9 @@ export default function Header() {
   }, []);
 
   const navLinks = [
-    { label: "Mission", href: "/#mission" },
     { label: "Services", href: "/#services" },
-    { label: "Projects", href: "/#projects" },
+    { label: "Automation & Analytics", href: "/#automation" },
+    { label: "AI & Software", href: "/#ai-software" },
     { label: "About", href: "/#about" },
     { label: "Contact", href: "/#contact" },
   ];
@@ -35,7 +35,7 @@ export default function Header() {
     <>
       <nav
         className={cn(
-          "fixed top-0 left-0 right-0 z-50 flex items-center justify-between w-full max-w-[1280px] mx-auto transition-all duration-300 ease-in-out px-5 md:px-8 lg:px-[64px] border-b",
+          "fixed top-0 left-0 right-0 z-50 flex items-center justify-between w-full max-w-[1280px] mx-auto transition-all duration-300 ease-in-out px-5 md:px-8 lg:px-8 xl:px-[64px] border-b",
           scrolled
             ? "py-3 bg-background-custom/95 backdrop-blur-md border-outline-variant/30 shadow-lg shadow-black/10"
             : "py-5 bg-background-custom/80 backdrop-blur-sm border-transparent"
@@ -50,7 +50,7 @@ export default function Header() {
             height={40}
             priority
           />
-          <span className="font-headline font-bold text-base sm:text-lg lg:text-xl tracking-tighter text-primary whitespace-nowrap">
+          <span className="font-headline font-bold text-base sm:text-lg lg:text-base xl:text-xl tracking-tighter text-primary whitespace-nowrap">
             R&R Digital Solutions
           </span>
         </Link>
@@ -58,11 +58,11 @@ export default function Header() {
         {/* Desktop Links — only shown from lg (1024px) up. Tablets (md/lg gap)
             don't have room for logo + links + button in one row, so they get
             the hamburger menu instead. */}
-        <div className="hidden lg:flex items-center gap-6 xl:gap-8">
+        <div className="hidden lg:flex items-center gap-3.5 xl:gap-6">
           {navLinks.map((link) => (
             <Link
               key={link.label}
-              className="text-on-surface-variant hover:text-primary transition-colors duration-300 font-mono-custom text-xs uppercase tracking-wider"
+              className="text-on-surface-variant hover:text-primary transition-colors duration-300 font-mono-custom text-[11px] xl:text-xs uppercase tracking-normal xl:tracking-wider whitespace-nowrap"
               href={link.href}
             >
               {link.label}
@@ -70,10 +70,13 @@ export default function Header() {
           ))}
         </div>
 
-        <div className="flex items-center gap-3 sm:gap-4">
-          <button className="hidden sm:block bg-primary text-on-primary px-4 sm:px-6 py-2 font-mono-custom text-xs uppercase tracking-widest hover:brightness-110 transition-all font-semibold rounded-sm whitespace-nowrap">
+        <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+          <Link
+            href="/#contact"
+            className="hidden sm:inline-block bg-primary text-on-primary px-4 xl:px-6 py-2 font-mono-custom text-xs uppercase tracking-widest hover:brightness-110 transition-all font-semibold rounded-sm whitespace-nowrap"
+          >
             Get Started
-          </button>
+          </Link>
 
           {/* Mobile/Tablet Menu Toggle — visible below lg (1024px) */}
           <button
@@ -108,12 +111,13 @@ export default function Header() {
                 </Link>
               ))}
             </div>
-            <button
+            <Link
+              href="/#contact"
               onClick={() => setMobileMenuOpen(false)}
-              className="w-full bg-primary text-on-primary py-4 mt-8 font-mono-custom text-sm uppercase tracking-widest hover:brightness-110 transition-all font-semibold rounded-sm"
+              className="w-full text-center bg-primary text-on-primary py-4 mt-8 font-mono-custom text-sm uppercase tracking-widest hover:brightness-110 transition-all font-semibold rounded-sm"
             >
               Get Started
-            </button>
+            </Link>
           </motion.div>
         )}
       </AnimatePresence>
