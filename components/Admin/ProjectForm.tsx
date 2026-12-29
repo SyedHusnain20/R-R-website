@@ -124,6 +124,13 @@ export default function ProjectForm({ id, values, published }: { id: string | nu
                   {CATEGORY_LIST.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}
                 </select>
               </label>
+              <label className="block text-sm mt-4">Home page showcase slot
+                <select name="showcase_slot" defaultValue={values.showcase_slot ?? ""} className={inputClass}>
+                  <option value="">Not featured in Selected Work</option>
+                  <option value="large">Large showcase (1 per row — max 2)</option>
+                  <option value="small">Small showcase (2 side-by-side — max 2)</option>
+                </select>
+              </label>
               <label className="block text-sm mt-4">Icon (used when there is no cover image)
                 <select name="icon" defaultValue={values.icon ?? ""} className={inputClass}>
                   <option value="">Default</option>

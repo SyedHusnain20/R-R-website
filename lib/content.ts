@@ -10,6 +10,8 @@ export interface Service {
   title: string;
   description: string;
   icon: string | null;
+  imageUrl?: string | null;
+  projectUrl?: string | null;
 }
 
 export interface ProcessStep {
@@ -24,6 +26,7 @@ export interface Testimonial {
   authorName: string;
   authorRole: string;
   company: string;
+  imageUrl?: string | null;
 }
 
 export interface Experience {
@@ -44,7 +47,14 @@ type Row = Record<string, unknown>;
 const str = (value: unknown) => (typeof value === "string" ? value : "");
 
 const mappers = {
-  services: (r: Row): Service => ({ id: str(r.id), title: str(r.title), description: str(r.description), icon: str(r.icon) || null }),
+  services: (r: Row): Service => ({
+    id: str(r.id),
+    title: str(r.title),
+    description: str(r.description),
+    icon: str(r.icon) || null,
+    imageUrl: str(r.image_url) || null,
+    projectUrl: str(r.project_url) || null,
+  }),
   "process-steps": (r: Row): ProcessStep => ({ id: str(r.id), title: str(r.title), description: str(r.description) }),
   testimonials: (r: Row): Testimonial => ({
     id: str(r.id),
@@ -52,6 +62,7 @@ const mappers = {
     authorName: str(r.author_name),
     authorRole: str(r.author_role),
     company: str(r.company),
+    imageUrl: str(r.image_url) || null,
   }),
   experience: (r: Row): Experience => ({
     id: str(r.id),

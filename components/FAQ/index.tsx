@@ -1,69 +1,32 @@
-"use client";
-
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import type { Faq } from "@/lib/content";
 
-/** The list is fetched by the home page, which builds the FAQ structured data from the same items. */
+/** Minimalist FAQ section matching design/option-1-globe.html. */
 export default function FAQ({ items }: { items: Faq[] }) {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
-
-  const toggleFAQ = (index: number) => {
-    setOpenIndex(openIndex === index ? null : index);
-  };
-
   if (items.length === 0) return null;
 
   return (
-    <section className="py-32 bg-surface-container-lowest">
-      <div className="max-w-3xl mx-auto px-5 md:px-0">
-        <h2 className="font-headline text-3xl sm:text-4xl md:text-5xl text-center mb-16 uppercase font-bold tracking-tight">
-          System Clarifications
-        </h2>
+    <section
+      id="faq"
+      className="rr-section bg-[#0d1415] grid grid-cols-1 lg:grid-cols-[1fr_1.7fr] gap-9 lg:gap-14 items-start"
+    >
+      <h2 className="rr-h2 text-[#e9efee]">Questions</h2>
 
-        <div className="space-y-4">
-          {items.map((faq, idx) => {
-            const isOpen = openIndex === idx;
-            return (
-              <div
-                key={faq.id}
-                className="glass-card border border-outline-variant rounded-sm overflow-hidden"
-              >
-                <button
-                  onClick={() => toggleFAQ(idx)}
-                  className="flex justify-between items-center w-full p-6 text-left cursor-pointer transition-colors hover:bg-surface-container/35"
-                >
-                  <span className="font-headline text-lg uppercase font-semibold text-on-surface">
-                    {faq.q}
-                  </span>
-                  <motion.div
-                    animate={{ rotate: isOpen ? 180 : 0 }}
-                    transition={{ duration: 0.2 }}
-                    className="text-primary"
-                  >
-                    <ChevronDown size={20} />
-                  </motion.div>
-                </button>
-
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.25, ease: "easeInOut" }}
-                    >
-                      <div className="px-6 pb-6 text-on-surface-variant font-body text-sm leading-relaxed border-t border-outline-variant/10 pt-4">
-                        {faq.a}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            );
-          })}
-        </div>
+      <div>
+        {items.map((faq, idx) => (
+          <details
+            key={faq.id}
+            open={idx === 0}
+            className="border-t border-[#34484a] last:border-b"
+          >
+            <summary className="rr-faq-summary flex justify-between items-center gap-5 min-h-[76px] py-4 font-headline font-semibold text-[19px] sm:text-[21px] leading-[1.3] text-[#e9efee] cursor-pointer list-none hover:text-[#69d8d0] transition-colors">
+              <span>{faq.q}</span>
+              <span aria-hidden="true" className="rr-faq-plus" />
+            </summary>
+            <p className="pb-6 max-w-[42em] text-[#a5b3b1] text-[16px] leading-[1.65]">
+              {faq.a}
+            </p>
+          </details>
+        ))}
       </div>
     </section>
   );

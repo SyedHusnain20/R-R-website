@@ -1,6 +1,7 @@
 import Hero from "@/components/Hero";
+import SelectedWork from "@/components/SelectedWork";
 import Services from "@/components/Services";
-import Portfolio from "@/components/Portfolio";
+import Process from "@/components/Process";
 import Testimonials from "@/components/Testimonials";
 import About from "@/components/About";
 import FAQ from "@/components/FAQ";
@@ -16,7 +17,7 @@ export const revalidate = 3600;
 export default async function Home() {
   // One list for both the visible FAQ and its structured data, so they always match.
   const [faqs, projects] = await Promise.all([getFaqs(), getPublishedProjects()]);
-  // FAQ structured data belongs on the page that actually shows the FAQ.
+
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -32,32 +33,37 @@ export default async function Home() {
       {faqs.length > 0 && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c"),
+          }}
         />
       )}
 
-      {/* Lenis smooth scrolling + GSAP integration */}
+      {/* Lenis smooth scrolling */}
       <SmoothScroll />
 
-      {/* Hero Section */}
+      {/* 1. Hero Section */}
       <Hero />
 
-      {/* Capabilities (Services) & The Engineering Protocol */}
+      {/* 2. Selected work (4 projects: 2 large + 2 small) */}
+      <SelectedWork projects={projects} />
+
+      {/* 3. What we built (Services with image + project link) */}
       <Services />
 
-      {/* Engineering Tracks & Technical Case Studies - fetched on the server */}
-      <Portfolio projects={projects} />
+      {/* 4. How a project runs */}
+      <Process />
 
-      {/* Client Reviews (shows verified quotes from admin, or labeled sample cards) */}
+      {/* 5. Customer review */}
       <Testimonials />
 
-      {/* Founder Profiles & Stats Grid (About) */}
+      {/* 6. You work with the engineers (About) */}
       <About />
 
-      {/* System Clarifications (FAQ) */}
+      {/* 7. FAQ */}
       <FAQ items={faqs} />
 
-      {/* Request Transmission Form (Contact) */}
+      {/* 8. What should we automate first? (Contact) */}
       <Contact />
     </>
   );

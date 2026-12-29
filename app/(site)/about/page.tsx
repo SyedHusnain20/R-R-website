@@ -29,7 +29,7 @@ export default function AboutPage() {
       name: "Sheroz Khan",
       role: "Chief Strategy/Finance Officer",
       accent: "secondary",
-      img: "sheroz.png",
+      img: "/sheroz.png",
       bio:  "Engineer Sheroz leads strategy, client partnerships, and business operations at R&R Digital Solutions, ensuring every project is aligned with client goals and delivers measurable value. With a Bachelor's degree in Industrial Engineering from Mehran University of Engineering & Technology and professional experience at Dawlance (Beko) and Haleon, he brings expertise in process optimization, digital transformation, data analytics, and operational excellence. His ability to bridge business strategy with technology helps clients adopt smarter, more efficient solutions while ensuring every engagement is scoped clearly, executed efficiently, and built for long-term success.",
     },
     {

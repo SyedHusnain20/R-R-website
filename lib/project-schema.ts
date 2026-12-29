@@ -23,6 +23,7 @@ export const projectSchema = z
     category: z.enum(CATEGORY_KEYS),
     tag: text,
     icon: z.enum(PROJECT_ICON_NAMES).or(z.literal("")).default("").transform((v) => v || null),
+    showcase_slot: z.enum(["large", "small"]).or(z.literal("")).default("").transform((v) => v || null),
     cover_image: link,
     techs: list,
     description: text,
@@ -49,10 +50,11 @@ export const projectSchema = z
 
 /** Database row back to form strings. */
 export function toValues(row: ProjectRow | null): Record<string, string> {
-  if (!row) return { category: "business" };
+  if (!row) return { category: "business", showcase_slot: "" };
   const values = Object.fromEntries(Object.entries(row).map(([k, v]) => [k, String(v ?? "")]));
   return {
     ...values,
+    showcase_slot: row.showcase_slot ?? "",
     techs: (row.techs ?? []).join("\n"),
     gallery_images: (row.gallery_images ?? []).join("\n"),
     workflow_steps: (row.workflow_steps ?? []).map((s) => `${s.title} | ${s.description}`).join("\n"),

@@ -45,6 +45,7 @@ export const SEED_PROJECTS: Project[] = [
     tag: "Business Process Automation",
     coverImage: null,
     icon: "QrCode",
+    showcaseSlot: "small",
     techs: ["QR Code", "Microsoft Forms", "Power Automate", "Outlook API"],
     sortOrder: 1,
     description:
@@ -88,8 +89,8 @@ export const SEED_PROJECTS: Project[] = [
       "An AI-powered Islamic finance suite pairing a Shariah-compliant RAG chatbot with a Zakat calculator, halal stock screener, and a live WhatsApp assistant for on-demand guidance.",
     category: "ai-software",
     tag: "FinTech",
-    coverImage:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuC3V2D1liB7TBzchWrDGRmbBfhaUXpET6T9vs5gv6l8wlKLl4VR_Uv0W51c-sWwlfu7QkdyQFwmGxon-ZTr1cDHjYCuQK84KwGJEnHZvv5SwoZn3KZRXGtZhSvKUVT__Qc1f1_LNgzfYkKyLf1YqSjoq2796JpckHTfdLRzjNBmFrXurINZzETMLjRVukWzfHsadDIlUZz7j1WAGmRn3Nr_PTf8ERHpX7INfEjB1kyTnMQzPU475-Lyvb7kIGdG_u5dwv-vfR6EGWO5",
+    showcaseSlot: "large",
+    coverImage: "/projects/shariahease-desktop.png",
     icon: "Sparkles",
     techs: ["FastAPI", "Llama 3.3-70B", "FAISS", "RAG", "WhatsApp API"],
     sortOrder: 1,
@@ -108,6 +109,7 @@ export const SEED_PROJECTS: Project[] = [
     tag: "LegalTech",
     coverImage: null,
     icon: "Scale",
+    showcaseSlot: "large",
     techs: ["FastAPI", "Groq Llama 3.3", "BM25+FAISS"],
     sortOrder: 2,
     description:
@@ -125,6 +127,7 @@ export const SEED_PROJECTS: Project[] = [
     tag: "AI/ML",
     coverImage: null,
     icon: "FileSearch",
+    showcaseSlot: "small",
     techs: ["FastAPI", "spaCy", "Scikit-learn"],
     sortOrder: 3,
     description:

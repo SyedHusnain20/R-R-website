@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { PROJECT_ICON_NAMES } from "@/lib/icons";
+import { safeUrl } from "@/lib/media";
 
 /**
  * Describes every simple "list of things" the admin can edit (Services,
@@ -11,7 +12,7 @@ import { PROJECT_ICON_NAMES } from "@/lib/icons";
  * Pure data: safe to import from both server and client code.
  */
 /** "keywords" is typed as text (commas or new lines) and stored as a list. */
-export type FieldKind = "text" | "textarea" | "icon" | "keywords";
+export type FieldKind = "text" | "textarea" | "icon" | "keywords" | "image" | "url";
 
 export interface FieldDef {
   name: string;
@@ -46,12 +47,14 @@ export const CONTENT_TYPES = {
     table: "services",
     label: "service",
     plural: "Services",
-    help: "The cards under “Core Specializations” on the home page.",
+    help: "The cards under “What we built” on the home page. Upload an image and link to the project or case study for each service.",
     paths: ["/"],
     fields: [
       { name: "title", label: "Title", kind: "text", max: 80, required: true },
       { name: "description", label: "Description", kind: "textarea", max: 300, rows: 3 },
-      { name: "icon", label: "Icon", kind: "icon", max: 40 },
+      { name: "icon", label: "Icon (used when no image is uploaded)", kind: "icon", max: 40 },
+      { name: "image_url", label: "Project image", kind: "image", max: 1000, help: "Preview image shown inside this service card." },
+      { name: "project_url", label: "Project / case study link", kind: "url", max: 1000, help: "Paste a live URL (https://…) or an internal case study path (for example: /projects/shariahease)." },
     ],
     listTitle: (row) => text(row.title),
     listSubtitle: (row) => excerpt(text(row.description)),
@@ -73,13 +76,14 @@ export const CONTENT_TYPES = {
     table: "testimonials",
     label: "testimonial",
     plural: "Testimonials",
-    help: "Client quotes shown on the home page. The section stays hidden while nothing is published. Only add real quotes, with the client’s permission.",
+    help: "Client quotes shown on the home page. Only add real quotes, with the client’s permission.",
     paths: ["/"],
     fields: [
       { name: "quote", label: "Quote", kind: "textarea", max: 600, required: true, rows: 5 },
       { name: "author_name", label: "Name", kind: "text", max: 80, required: true },
       { name: "author_role", label: "Role", kind: "text", max: 80, help: "For example: Operations Manager" },
       { name: "company", label: "Company", kind: "text", max: 80 },
+      { name: "image_url", label: "Client or organization picture", kind: "image", max: 1000, help: "Optional small photo of the client or their company logo." },
     ],
     listTitle: (row) => text(row.author_name),
     listSubtitle: (row) => excerpt(text(row.quote)),
@@ -145,6 +149,15 @@ function fieldSchema(field: FieldDef) {
     return z.enum(PROJECT_ICON_NAMES).or(z.literal("")).default("").transform((value) => value || null);
   }
   const tooLong = `${field.label} is too long (at most ${field.max} characters)`;
+  if (field.kind === "image" || field.kind === "url") {
+    return z
+      .string()
+      .trim()
+      .max(field.max, tooLong)
+      .default("")
+      .transform((value) => value || null)
+      .refine((value) => !value || safeUrl(value), `${field.label} must be an https:// link or a path starting with /`);
+  }
   if (field.kind === "keywords") {
     return z.string().max(field.max, tooLong).default("").transform((value) => [
       ...new Set(value.split(/[,\n]/).map((word) => word.trim()).filter(Boolean)),

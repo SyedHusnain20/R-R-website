@@ -1,128 +1,57 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useState } from "react";
 import dynamic from "next/dynamic";
-import { gsap } from "gsap";
-import { ArrowUpRight } from "lucide-react";
 
-// Dynamically load the 3D NetworkGlobe component to bypass SSR
-const NetworkGlobe = dynamic(() => import("./NetworkGlobe"), { ssr: false });
+const OptionGlobe = dynamic(() => import("./OptionGlobe"), { ssr: false });
 
 export default function Hero() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const badgeRef = useRef<HTMLDivElement>(null);
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const textRef = useRef<HTMLParagraphElement>(null);
-  const buttonsRef = useRef<HTMLDivElement>(null);
-  const globeContainerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    // GSAP Entrance Animations
-    const tl = gsap.timeline({ defaults: { ease: "power3.out", duration: 1 } });
-
-    tl.fromTo(
-      badgeRef.current,
-      { opacity: 0, y: 15 },
-      { opacity: 1, y: 0, delay: 0.2 }
-    )
-      .fromTo(
-        titleRef.current,
-        { opacity: 0, y: 30 },
-        { opacity: 1, y: 0 },
-        "-=0.7"
-      )
-      .fromTo(
-        textRef.current,
-        { opacity: 0, y: 20 },
-        { opacity: 1, y: 0 },
-        "-=0.7"
-      )
-      .fromTo(
-        buttonsRef.current,
-        { opacity: 0, y: 15 },
-        { opacity: 1, y: 0 },
-        "-=0.7"
-      )
-      .fromTo(
-        globeContainerRef.current,
-        { opacity: 0, scale: 0.9 },
-        { opacity: 1, scale: 1, duration: 1.5 },
-        "-=1"
-      );
-  }, []);
+  const [webglOk, setWebglOk] = useState(true);
 
   return (
-    <header
-      ref={containerRef}
-      className="relative min-h-screen flex items-center pt-24 pb-16 overflow-hidden max-w-[1280px] mx-auto px-5 md:px-[64px]"
+    <section
+      className="relative min-h-[calc(100svh-72px)] md:h-[calc(100svh-72px)] md:min-h-[520px] md:max-h-[960px] flex flex-col justify-between gap-6 overflow-hidden rr-gutter pt-[clamp(24px,5.5vh,76px)] pb-[clamp(24px,4.5vh,52px)] max-md:justify-start max-md:gap-5 max-md:min-h-0 max-md:pb-[min(92vw,500px)]"
+      aria-label="Hero"
     >
-      {/* Background radial gradient to give atmospheric depth */}
-      <div className="absolute inset-0 z-0 opacity-40">
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0A1A1E] to-[#0D2126]"></div>
-      </div>
+      {webglOk && (
+        <OptionGlobe onWebGLUnavailable={() => setWebglOk(false)} />
+      )}
 
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch w-full">
-        {/* Left Column: Information & CTAs.
-            On phones/tablets this and the globe column both sit in the same
-            grid cell (col-start-1 row-start-1) so the globe renders as a
-            faint layer behind the text instead of taking its own scroll
-            space. From lg (1024px) up they split back into two columns. */}
-        <div className="col-start-1 row-start-1 lg:col-start-auto lg:row-start-auto z-10 lg:col-span-6 flex flex-col items-start justify-center text-left">
-          <div
-            ref={badgeRef}
-            className="inline-block border border-primary/30 px-4 py-1 mb-6 rounded-full bg-surface-container-lowest/50 backdrop-blur-sm"
-          >
-            <span className="font-mono-custom text-[10px] uppercase tracking-widest text-primary font-semibold">
-              Precision Engineering
-            </span>
-          </div>
+      <h1
+        className="relative z-10 font-hero font-bold text-[clamp(34px,min(6vw,10.5vh),106px)] leading-[1.03] tracking-[-0.045em] text-[#e9efee] pointer-events-none select-none max-md:text-[clamp(34px,9.5vw,70px)]"
+        style={{ textShadow: "0 0 34px rgba(7,11,12,0.75)" }}
+      >
+        <span className="block">
+          <span className="rr-word">
+            <span style={{ animationDelay: "120ms" }}>We</span>
+          </span>{" "}
+          <span className="rr-word">
+            <span style={{ animationDelay: "230ms" }}>automate</span>
+          </span>
+        </span>
+        <span className="block">
+          <span className="rr-word">
+            <span style={{ animationDelay: "340ms" }}>the</span>
+          </span>{" "}
+          <span className="rr-word">
+            <span style={{ animationDelay: "450ms" }}>busywork.</span>
+          </span>
+        </span>
+      </h1>
 
-          <h1
-            ref={titleRef}
-            className="font-hero text-4xl sm:text-5xl md:text-6xl lg:text-[64px] leading-[1.05] uppercase font-bold tracking-normal mb-6"            >
-            Where <span className="text-primary">Intelligence</span> <br className="hidden sm:inline" />
-            Meets <span className="text-secondary">Innovation</span>
-          </h1>
-
-          <p
-            ref={textRef}
-            className="font-body text-on-surface-variant text-base sm:text-lg max-w-2xl mb-10 leading-relaxed"
-          >
-            We engineer custom AI applications, RAG assistants, and Microsoft-stack automation that turn manual operational bottlenecks into reliable, measurable systems.
-          </p>
-
-          <div ref={buttonsRef} className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
-            <a
-              href="#contact"
-              className="bg-secondary text-on-secondary px-8 py-4 font-mono-custom text-xs uppercase tracking-widest hover:shadow-[0_0_25px_rgba(251,186,107,0.4)] transition-all duration-300 font-semibold text-center rounded-sm flex items-center justify-center gap-2 group"
-            >
-              Get a Quote
-              <ArrowUpRight size={16} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-            </a>
-            <a
-              href="#projects"
-              className="border border-outline-variant text-on-surface px-8 py-4 font-mono-custom text-xs uppercase tracking-widest hover:bg-surface-container-high transition-all duration-300 font-semibold text-center rounded-sm"
-            >
-              View Projects
-            </a>
-          </div>
-        </div>
-
-        {/* Right Column: 3D Globe Visualization.
-            Mobile/tablet: shares the text's grid cell, low opacity,
-            pointer-events-none so it never blocks taps/scrolling.
-            lg+: reverts to its own full-height column at full opacity. */}
-        <div
-          ref={globeContainerRef}
-          className="col-start-1 row-start-1 lg:col-start-auto lg:row-start-auto z-0 opacity-[0.16] sm:opacity-20 lg:opacity-100 pointer-events-none lg:pointer-events-auto lg:col-span-6 w-full h-[340px] sm:h-[420px] lg:h-[75vh] lg:max-h-[780px] flex items-center justify-center relative"
-        >
-          <div className="absolute w-[130%] h-[130%] bg-radial from-primary/10 to-transparent blur-3xl rounded-full -z-10 pointer-events-none"></div>
-          <NetworkGlobe />
+      <div className="relative z-10 pointer-events-none">
+        <p className="max-w-[29em] text-[clamp(16px,min(1.3vw,2.6vh),20px)] leading-[1.52] text-[#c6d1cf]">
+          R&amp;R is an AI and software agency. We build assistants, automations and custom apps that handle your team&apos;s repetitive work.
+        </p>
+        <div className="flex flex-wrap gap-3 mt-5 pointer-events-auto">
+          <a href="#contact" className="rr-btn">
+            Start a project
+          </a>
+          <a href="#work" className="rr-btn rr-btn-o">
+            See the work
+          </a>
         </div>
       </div>
-
-      {/* Decorative Bottom Line Tracer */}
-      <div className="absolute bottom-0 left-0 w-full line-fade-gold opacity-50"></div>
-    </header>
+    </section>
   );
 }

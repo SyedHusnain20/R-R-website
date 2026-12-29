@@ -1,8 +1,8 @@
-import { getProcessSteps, getServices } from "@/lib/content";
+import { getServices } from "@/lib/content";
 import ServicesSection from "./ServicesSection";
 
-/** Server component: reads the services and process steps, the section itself is the animated client part. */
+/** Server component: reads published services (with image and project link). */
 export default async function Services() {
-  const [services, steps] = await Promise.all([getServices(), getProcessSteps()]);
-  return <ServicesSection services={services} steps={steps} />;
+  const services = await getServices();
+  return <ServicesSection services={services} />;
 }

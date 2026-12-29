@@ -35,13 +35,22 @@ async function removeOrphanedFiles(supabase: SupabaseClient, candidates: Managed
   if (!url || candidates.length === 0) return;
 
   try {
-    const { data, error } = await supabase.from("projects").select("*");
+    const [{ data, error }, servicesRes, testimonialsRes] = await Promise.all([
+      supabase.from("projects").select("*"),
+      supabase.from("services").select("image_url"),
+      supabase.from("testimonials").select("image_url"),
+    ]);
     if (error || !data) {
       console.error("[admin] Skipped file cleanup, could not read projects:", error?.message);
       return;
     }
 
-    const orphans = findOrphans(candidates, data, url);
+    const stillUsed = [
+      ...data,
+      ...(servicesRes.data ?? []),
+      ...(testimonialsRes.data ?? []),
+    ];
+    const orphans = findOrphans(candidates, stillUsed, url);
     for (const bucket of MANAGED_BUCKETS) {
       const paths = orphans.filter((f) => f.bucket === bucket).map((f) => f.path);
       if (paths.length === 0) continue;

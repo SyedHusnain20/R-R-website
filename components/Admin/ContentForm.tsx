@@ -4,9 +4,14 @@ import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { saveContent } from "@/app/(admin)/admin/content-actions";
+import { createUploadUrl } from "@/app/(admin)/admin/project-actions";
+import { compressImage } from "@/lib/client/compress-image";
 import { CONTENT_TYPES, parseContent, type ContentType, type FieldDef } from "@/lib/content/registry";
 import { PROJECT_ICON_NAMES } from "@/lib/icons";
+import MediaField, { type MediaKind } from "./MediaField";
 import { focusRing, inputClass } from "./styles";
+
+const MB = 1024 * 1024;
 
 /** One form for every simple content type, built from the registry. */
 export default function ContentForm({
@@ -23,7 +28,30 @@ export default function ContentForm({
   const fields: FieldDef[] = CONTENT_TYPES[type].fields;
   const formId = useId();
   const [message, setMessage] = useState("");
+  const [uploads, setUploads] = useState(0);
   const [pending, startTransition] = useTransition();
+  const uploading = uploads > 0;
+
+  async function uploadFile(file: File, kind: MediaKind): Promise<string> {
+    setUploads((n) => n + 1);
+    try {
+      const ready = kind === "image" ? await compressImage(file) : file;
+      const limit = kind === "image" ? 5 : 25;
+      if (ready.size > limit * MB) {
+        throw new Error(`${file.name} is over ${limit} MB${kind === "image" ? " even after shrinking" : ""}`);
+      }
+      const target = await createUploadUrl(kind === "image" ? "project-images" : "project-files", ready.name);
+      if (!target.uploadUrl || !target.publicUrl) throw new Error(target.error ?? "could not get an upload link");
+      const body = new FormData();
+      body.append("cacheControl", "3600");
+      body.append("", ready);
+      const res = await fetch(target.uploadUrl, { method: "PUT", body });
+      if (!res.ok) throw new Error(`Storage refused the file (${res.status})`);
+      return target.publicUrl;
+    } finally {
+      setUploads((n) => n - 1);
+    }
+  }
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -63,7 +91,17 @@ export default function ContentForm({
               {field.label}
               {field.required && <span className="text-secondary"> *</span>}
             </label>
-            {field.kind === "textarea" || field.kind === "keywords" ? (
+            {field.kind === "image" ? (
+              <MediaField
+                name={field.name}
+                label={field.label}
+                kind="image"
+                defaultValue={values[field.name] ?? ""}
+                upload={uploadFile}
+                disabled={uploading}
+                onMessage={setMessage}
+              />
+            ) : field.kind === "textarea" || field.kind === "keywords" ? (
               <textarea
                 id={fieldId}
                 name={field.name}
@@ -99,7 +137,7 @@ export default function ContentForm({
           <button
             key={value}
             value={value}
-            disabled={pending}
+            disabled={pending || uploading}
             className={`border border-primary rounded-sm px-4 py-3 text-sm cursor-pointer disabled:opacity-60 ${focusRing}`}
           >
             {label}

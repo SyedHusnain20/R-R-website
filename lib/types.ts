@@ -12,6 +12,8 @@ export interface Metric {
   label: string;
 }
 
+export type ShowcaseSlot = "large" | "small";
+
 /** A project as used by the website (camelCase). */
 export interface Project {
   id: string;
@@ -28,6 +30,8 @@ export interface Project {
   techs: string[];
   sortOrder: number;
   published: boolean;
+  /** Optional home page Selected Work slot: 'large' (full-width) or 'small' (paired). */
+  showcaseSlot?: ShowcaseSlot | null;
 
   /** Markdown */
   description: string;
@@ -67,6 +71,7 @@ export interface ProjectRow {
   techs: string[] | null;
   sort_order: number;
   published: boolean;
+  showcase_slot?: string | null;
   description: string;
   workflow_steps: WorkflowStep[] | null;
   workflow_image: string | null;

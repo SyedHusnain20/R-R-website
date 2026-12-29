@@ -148,10 +148,12 @@ check("every content type has a distinct table and required fields that really a
 check("content parsing trims, applies limits and turns a blank icon into null", () => {
   const ok = parseContent("services", { title: "  AI  ", description: "d", icon: "" });
   assert.ok(ok.success);
-  assert.deepEqual(ok.data, { title: "AI", description: "d", icon: null });
+  assert.deepEqual(ok.data, { title: "AI", description: "d", icon: null, image_url: null, project_url: null });
   assert.equal(parseContent("services", { title: "x".repeat(81) }).success, false);
   assert.equal(parseContent("services", { title: "ok", icon: "NotARealIcon" }).success, false);
   assert.equal(parseContent("services", { title: "ok", icon: "Bot" }).success, true);
+  assert.equal(parseContent("services", { title: "ok", project_url: "/projects/shariahease" }).success, true);
+  assert.equal(parseContent("services", { title: "ok", project_url: "javascript:alert(1)" }).success, false);
   assert.equal(parseContent("testimonials", { quote: "q", author_name: "   " }).success, false);
 });
 

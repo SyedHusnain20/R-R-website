@@ -2,7 +2,7 @@ import { unstable_cache } from "next/cache";
 import { createPublicClient, isSupabaseConfigured } from "@/lib/supabase/public";
 import { SEED_PROJECTS } from "@/lib/projects-seed";
 import { isCategoryKey, CATEGORY_LIST, type CategoryKey } from "@/lib/categories";
-import type { Project, ProjectRow } from "@/lib/types";
+import type { Project, ProjectRow, ShowcaseSlot } from "@/lib/types";
 
 /** Cache tag. The admin panel calls revalidateTag(PROJECTS_TAG) after every save. */
 export const PROJECTS_TAG = "projects";
@@ -22,6 +22,7 @@ export function mapRowToProject(row: ProjectRow): Project {
     techs: row.techs ?? [],
     sortOrder: row.sort_order ?? 0,
     published: row.published,
+    showcaseSlot: row.showcase_slot === "large" || row.showcase_slot === "small" ? (row.showcase_slot as ShowcaseSlot) : null,
     description: row.description ?? "",
     workflowSteps: row.workflow_steps ?? [],
     workflowImage: row.workflow_image,

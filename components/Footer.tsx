@@ -1,146 +1,28 @@
 import Link from "next/link";
-import Image from "next/image";
-import { Share2, Network, Users } from "lucide-react";
 
 export default function Footer() {
   return (
-    <footer className="bg-surface-container-lowest border-t border-secondary/20 pt-20 pb-10 mt-auto">
-      <div className="max-w-[1280px] mx-auto px-5 md:px-[64px]">
-        <div className="flex flex-col md:flex-row justify-between items-start mb-20 gap-12">
-          <div className="max-w-sm">
-            <div className="flex items-center gap-3 mb-6">
-              <Image
-                alt="R&R Digital Solutions logo — AI automation and custom software engineering"
-                className="h-12 w-auto"
-                src="/logo.png"
-                width={48}
-                height={48}
-              />
-              <span className="font-headline text-2xl font-bold text-primary">
-                R&R Digital Solutions
-              </span>
-            </div>
-            <p className="text-on-surface-variant font-body mb-8 text-sm leading-relaxed">
-              Engineering superior digital products for the next generation of global industry leaders.
-            </p>
-            <div className="flex gap-4">
-              <a
-                className="w-10 h-10 rounded-full border border-outline-variant flex items-center justify-center hover:border-primary hover:text-primary transition-all text-on-surface-variant"
-                href="#"
-                aria-label="Share"
-              >
-                <Share2 size={16} />
-              </a>
-              <a
-                className="w-10 h-10 rounded-full border border-outline-variant flex items-center justify-center hover:border-primary hover:text-primary transition-all text-on-surface-variant"
-                href="#"
-                aria-label="Network Hub"
-              >
-                <Network size={16} />
-              </a>
-              <a
-                className="w-10 h-10 rounded-full border border-outline-variant flex items-center justify-center hover:border-primary hover:text-primary transition-all text-on-surface-variant"
-                href="#"
-                aria-label="Teams"
-              >
-                <Users size={16} />
-              </a>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-12 w-full md:w-auto">
-            <div>
-              <h6 className="font-mono-custom text-xs text-on-surface uppercase mb-6 tracking-widest font-semibold">
-                Solutions
-              </h6>
-              <ul className="space-y-4 font-mono-custom text-xs text-on-surface-variant">
-                <li>
-                  <a className="hover:text-primary transition-colors" href="#">
-                    AI Integration
-                  </a>
-                </li>
-                <li>
-                  <a className="hover:text-primary transition-colors" href="#">
-                    Custom Chatbots
-                  </a>
-                </li>
-                <li>
-                  <a className="hover:text-primary transition-colors" href="#">
-                    Digital solutions
-                  </a>
-                </li>
-                <li>
-                  <a className="hover:text-primary transition-colors" href="#">
-                    Data Analysis
-                  </a>
-                </li>
-                <li>
-                  <a className="hover:text-primary transition-colors" href="#">
-                    Custom Softwares
-                  </a>
-                </li>
-                <li>
-                  <a className="hover:text-primary transition-colors" href="#">
-                    Web Applications
-                  </a>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h6 className="font-mono-custom text-xs text-on-surface uppercase mb-6 tracking-widest font-semibold">
-                Company
-              </h6>
-              <ul className="space-y-4 font-mono-custom text-xs text-on-surface-variant">
-                <li>
-                  <Link className="hover:text-primary transition-colors" href="/about">
-                    About Us
-                  </Link>
-                </li>
-                <li>
-                  <a className="hover:text-primary transition-colors" href="#">
-                    Careers
-                  </a>
-                </li>
-                <li>
-                  <a className="hover:text-primary transition-colors" href="#">
-                    Press
-                  </a>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h6 className="font-mono-custom text-xs text-on-surface uppercase mb-6 tracking-widest font-semibold">
-                Legal
-              </h6>
-              <ul className="space-y-4 font-mono-custom text-xs text-on-surface-variant">
-                <li>
-                  <Link className="hover:text-primary transition-colors" href="/privacy-policy">
-                    Privacy Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link className="hover:text-primary transition-colors" href="/terms">
-                    Terms &amp; Conditions
-                  </Link>
-                </li>
-                <li>
-                  <Link className="hover:text-primary transition-colors" href="/cookie-policy">
-                    Cookie Policy
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-col sm:flex-row justify-between items-center pt-10 border-t border-outline-variant/10 text-on-surface-variant font-mono-custom text-[11px] opacity-60 gap-4">
-          <p>© 2026 R&R Digital Solutions. Engineering the Future.</p>
-          <div className="flex gap-8">
-            <span>Designed for High Performance</span>
-            <span>System Status: Optimal</span>
-          </div>
-        </div>
+    <footer className="flex flex-wrap justify-between items-center gap-x-6 gap-y-3 py-[28px] rr-gutter text-[15px] text-[#a5b3b1] border-t border-[#223031] bg-[#070b0c]">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span className="text-[#e9efee] font-headline font-medium">
+          R&amp;R Digital Solutions
+        </span>
+        <span className="text-[#a5b3b1]/70">© {new Date().getFullYear()}</span>
       </div>
+      <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-6 gap-y-1">
+        <Link href="/about" className="rr-link inline-flex items-center min-h-[32px]">
+          About
+        </Link>
+        <Link href="/privacy-policy" className="rr-link inline-flex items-center min-h-[32px]">
+          Privacy
+        </Link>
+        <Link href="/terms" className="rr-link inline-flex items-center min-h-[32px]">
+          Terms
+        </Link>
+        <Link href="/cookie-policy" className="rr-link inline-flex items-center min-h-[32px]">
+          Cookies
+        </Link>
+      </nav>
     </footer>
   );
 }

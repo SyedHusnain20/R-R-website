@@ -2,121 +2,119 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { cn } from "@/lib/utils";
+
+const navLinks = [
+  { label: "Work", href: "/#work" },
+  { label: "Services", href: "/#services" },
+  { label: "Process", href: "/#process" },
+  { label: "Team", href: "/#team" },
+];
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 50) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
-      }
-    };
-    window.addEventListener("scroll", handleScroll);
+    const handleScroll = () => setScrolled(window.scrollY > 24);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const navLinks = [
-    { label: "Services", href: "/#services" },
-    { label: "Automation & Analytics", href: "/#automation" },
-    { label: "AI & Software", href: "/#ai-software" },
-    { label: "About", href: "/#about" },
-    { label: "Contact", href: "/#contact" },
-  ];
-
   return (
     <>
-      <nav
-        className={cn(
-          "fixed top-0 left-0 right-0 z-50 flex items-center justify-between w-full max-w-[1280px] mx-auto transition-all duration-300 ease-in-out px-5 md:px-8 lg:px-8 xl:px-[64px] border-b",
+      <header
+        className={`sticky top-0 z-40 flex items-center justify-between gap-4 py-3.5 rr-gutter transition-colors duration-200 ${
           scrolled
-            ? "py-3 bg-background-custom/95 backdrop-blur-md border-outline-variant/30 shadow-lg shadow-black/10"
-            : "py-5 bg-background-custom/80 backdrop-blur-sm border-transparent"
-        )}
+            ? "bg-[#070b0c]/92 backdrop-blur-md border-b border-[#223031]/80"
+            : "bg-[#070b0c]/82 backdrop-blur-md border-b border-transparent"
+        }`}
       >
-        <Link href="/" className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <Image
-            alt="R&R Digital Solutions logo — teal and gold emblem"
-            className="h-8 sm:h-10 w-auto"
-            src="/logo.png"
-            width={40}
-            height={40}
-            priority
-          />
-          <span className="font-headline font-bold text-base sm:text-lg lg:text-base xl:text-xl tracking-tighter text-primary whitespace-nowrap">
-            R&R Digital Solutions
+        <Link
+          href="/"
+          aria-label="R&R Digital Solutions, home"
+          className="flex items-center gap-2.5 sm:gap-3 min-h-[44px] text-[#e9efee] hover:text-[#e9efee] no-underline shrink-0"
+        >
+          <svg
+            viewBox="112 196 484 332"
+            aria-hidden="true"
+            className="w-8 sm:w-[42px] h-auto shrink-0"
+          >
+            <path
+              fill="#69d8d0"
+              d="M118 204H283A95 95 0 0 1 290 394L412 522H330L148 338H278A37 37 0 0 0 278 264H164Z"
+            />
+            <path
+              fill="#e9efee"
+              d="M330 201H470A97 97 0 0 1 468 394L590 522H505L368 379Q385 362 391 338H466A38 38 0 0 0 466 262H388Q370 222 330 201Z"
+            />
+          </svg>
+          <span className="font-headline font-semibold text-[15px] sm:text-[18px] leading-none tracking-[-0.015em] whitespace-nowrap">
+            R&amp;R Digital Solutions
           </span>
         </Link>
 
-        {/* Desktop Links — only shown from lg (1024px) up. Tablets (md/lg gap)
-            don't have room for logo + links + button in one row, so they get
-            the hamburger menu instead. */}
-        <div className="hidden lg:flex items-center gap-3.5 xl:gap-6">
+        <nav aria-label="Main" className="flex items-center gap-1">
           {navLinks.map((link) => (
             <Link
               key={link.label}
-              className="text-on-surface-variant hover:text-primary transition-colors duration-300 font-mono-custom text-[11px] xl:text-xs uppercase tracking-normal xl:tracking-wider whitespace-nowrap"
               href={link.href}
+              className="hidden md:flex items-center min-h-[44px] px-[15px] text-[15px] font-medium text-[#e9efee] hover:text-[#69d8d0] transition-colors no-underline whitespace-nowrap"
             >
               {link.label}
             </Link>
           ))}
-        </div>
 
-        <div className="flex items-center gap-3 sm:gap-4 shrink-0">
           <Link
             href="/#contact"
-            className="hidden sm:inline-block bg-primary text-on-primary px-4 xl:px-6 py-2 font-mono-custom text-xs uppercase tracking-widest hover:brightness-110 transition-all font-semibold rounded-sm whitespace-nowrap"
+            className="ml-2 flex items-center min-h-[44px] px-3 sm:px-[15px] border border-[#69d8d0] rounded-[4px] text-[13px] sm:text-[15px] font-medium text-[#69d8d0] hover:bg-[#69d8d0] hover:text-[#04201e] transition-colors no-underline whitespace-nowrap"
           >
-            Get Started
+            Start a project
           </Link>
 
-          {/* Mobile/Tablet Menu Toggle — visible below lg (1024px) */}
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 text-primary hover:text-secondary transition-colors"
-            aria-label="Toggle menu"
+            type="button"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            className="md:hidden ml-1 p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-[#e9efee] hover:text-[#69d8d0] transition-colors cursor-pointer"
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
           >
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
-        </div>
-      </nav>
+        </nav>
+      </header>
 
-      {/* Mobile/Tablet Menu Overlay */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-40 pt-20 px-5 bg-background-custom/95 backdrop-blur-lg flex flex-col gap-6 lg:hidden overflow-y-auto"
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 top-[72px] z-30 bg-[#070b0c]/98 backdrop-blur-lg md:hidden px-6 py-8 flex flex-col gap-2 overflow-y-auto border-t border-[#223031]"
           >
-            <div className="flex flex-col gap-5 mt-10">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.label}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="text-on-surface hover:text-primary transition-colors font-headline text-2xl uppercase font-semibold"
-                  href={link.href}
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </div>
+            {[
+              ...navLinks,
+              { label: "Reviews", href: "/#reviews" },
+              { label: "Questions", href: "/#faq" },
+            ].map((link) => (
+              <Link
+                key={link.label}
+                href={link.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="font-headline text-2xl font-semibold text-[#e9efee] hover:text-[#69d8d0] py-3 border-b border-[#223031]/70 no-underline transition-colors"
+              >
+                {link.label}
+              </Link>
+            ))}
             <Link
               href="/#contact"
               onClick={() => setMobileMenuOpen(false)}
-              className="w-full text-center bg-primary text-on-primary py-4 mt-8 font-mono-custom text-sm uppercase tracking-widest hover:brightness-110 transition-all font-semibold rounded-sm"
+              className="rr-btn mt-6 w-full"
             >
-              Get Started
+              Start a project
             </Link>
           </motion.div>
         )}
