@@ -12,6 +12,7 @@ export interface Service {
   icon: string | null;
   imageUrl?: string | null;
   projectUrl?: string | null;
+  liveUrl?: string | null;
 }
 
 export interface ProcessStep {
@@ -54,6 +55,7 @@ const mappers = {
     icon: str(r.icon) || null,
     imageUrl: str(r.image_url) || null,
     projectUrl: str(r.project_url) || null,
+    liveUrl: str(r.live_url) || null,
   }),
   "process-steps": (r: Row): ProcessStep => ({ id: str(r.id), title: str(r.title), description: str(r.description) }),
   testimonials: (r: Row): Testimonial => ({

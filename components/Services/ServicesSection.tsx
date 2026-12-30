@@ -41,6 +41,47 @@ function ServiceLink({
   );
 }
 
+/** Case study and live site, whichever the admin filled in. */
+function ServiceLinks({
+  title,
+  caseStudyUrl,
+  liveUrl,
+  className,
+}: {
+  title: string;
+  caseStudyUrl: string | null;
+  liveUrl: string | null;
+  className: string;
+}) {
+  if (!caseStudyUrl && !liveUrl) return null;
+  const links = [
+    { href: caseStudyUrl, label: "Case study" },
+    { href: liveUrl, label: "Live site" },
+  ];
+  return (
+    <div className={`flex flex-wrap gap-x-6 ${className}`}>
+      {links.map(
+        ({ href, label }) =>
+          href && (
+            <ServiceLink
+              key={label}
+              href={href}
+              ariaLabel={`${label}: ${title}`}
+              className="rr-link inline-flex items-center gap-1.5 min-h-[44px] font-semibold text-[15px]"
+            >
+              {label}
+              <ArrowUpRight
+                size={15}
+                aria-hidden="true"
+                className="transition-transform duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
+            </ServiceLink>
+          )
+      )}
+    </div>
+  );
+}
+
 export default function ServicesSection({ services }: { services: Service[] }) {
   const gridRef = useRef<HTMLDivElement>(null);
 
@@ -103,6 +144,7 @@ export default function ServicesSection({ services }: { services: Service[] }) {
           const Icon = getProjectIcon(service.icon);
           const imageUrl = safeUrl(service.imageUrl);
           const projectUrl = safeUrl(service.projectUrl);
+          const liveUrl = safeUrl(service.liveUrl);
           const isWide = hasWideLast && index === services.length - 1;
 
           const mediaContent = (
@@ -170,19 +212,7 @@ export default function ServicesSection({ services }: { services: Service[] }) {
                       <p className="text-[#a5b3b1] leading-[1.6] max-w-[34em]">
                         {service.description}
                       </p>
-                      {projectUrl && (
-                        <ServiceLink
-                          href={projectUrl}
-                          className="rr-link inline-flex items-center gap-1.5 min-h-[44px] mt-4 font-semibold text-[15px]"
-                        >
-                          Open project
-                          <ArrowUpRight
-                            size={15}
-                            aria-hidden="true"
-                            className="transition-transform duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                          />
-                        </ServiceLink>
-                      )}
+                      <ServiceLinks title={service.title} caseStudyUrl={projectUrl} liveUrl={liveUrl} className="mt-4" />
                     </div>
                     <div className="relative z-10 w-full">
                       {projectUrl ? (
@@ -219,21 +249,7 @@ export default function ServicesSection({ services }: { services: Service[] }) {
                     <p className="relative z-10 text-[#a5b3b1] leading-[1.6] flex-1">
                       {service.description}
                     </p>
-                    {projectUrl && (
-                      <div className="relative z-10 mt-4 pt-1">
-                        <ServiceLink
-                          href={projectUrl}
-                          className="rr-link inline-flex items-center gap-1.5 min-h-[40px] font-semibold text-[15px]"
-                        >
-                          Open project
-                          <ArrowUpRight
-                            size={15}
-                            aria-hidden="true"
-                            className="transition-transform duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                          />
-                        </ServiceLink>
-                      </div>
-                    )}
+                    <ServiceLinks title={service.title} caseStudyUrl={projectUrl} liveUrl={liveUrl} className="relative z-10 mt-4 pt-1" />
                   </>
                 )}
               </article>

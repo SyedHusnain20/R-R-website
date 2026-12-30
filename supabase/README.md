@@ -52,6 +52,11 @@ the public pages.
 If you change the built-in text in `lib/content-seed.ts` or `lib/faq.ts`, regenerate the
 seed with `npm run db:seed-sql`.
 
+## Phase 10 and 11: the new design
+
+Run `phase10-design-update.sql`, then `phase11-live-link.sql`, **before** deploying the new design
+(both are safe to run again). Without them, saving a project, service or testimonial fails.
+
 ## Phase 9c: Contact inbox
 
 If you ran `phase9-schema.sql` before Phase 9c, run `phase9c-contact.sql` once. It lets the

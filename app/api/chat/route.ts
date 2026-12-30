@@ -8,17 +8,16 @@
 // 4. Stream the reply back to the client as plain text chunks.
 
 import { retrieveRelevantChunks } from "@/lib/chatbot/retrieval";
+import { parseChatMessages } from "@/lib/chatbot/request";
 import { getChatbotKnowledge } from "@/lib/content";
+import { createThrottle } from "@/lib/throttle";
 
 // Node.js runtime (the default), so an admin save clears the cached knowledge at once.
 
-interface ChatMessage {
-  role: "user" | "assistant";
-  content: string;
-}
-
 const GROQ_MODEL = "openai/gpt-oss-120b";
-const MAX_HISTORY_MESSAGES = 8; // keep the request small & fast
+
+// 20 questions per visitor every 5 minutes, so nobody can run up the Groq bill.
+const limiter = createThrottle(20, 5 * 60 * 1000);
 
 const SYSTEM_PROMPT_HEADER = `You are Naini, the R&R Digital Solutions website assistant.
 Answer questions about the company, its founders, services, working process, and how to get in touch, using ONLY the context provided below.
@@ -34,19 +33,19 @@ export async function POST(req: Request) {
   try {
     const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) {
-      return new Response(
-        "Chatbot is not configured: missing GROQ_API_KEY environment variable.",
-        { status: 500 }
-      );
+      console.error("[chat] Missing GROQ_API_KEY environment variable.");
+      return new Response("Sorry, the assistant is temporarily unavailable.", { status: 503 });
     }
 
-    const body = await req.json();
-    const messages: ChatMessage[] = Array.isArray(body?.messages)
-      ? body.messages
-      : [];
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+    const wait = limiter.register(ip);
+    if (wait) {
+      return new Response(`You've sent a lot of messages. Please try again in ${wait} min.`, { status: 429 });
+    }
 
-    if (messages.length === 0) {
-      return new Response("No messages provided.", { status: 400 });
+    const messages = parseChatMessages(await req.json().catch(() => null));
+    if (!messages) {
+      return new Response("That message could not be read. Please keep it short and try again.", { status: 400 });
     }
 
     const lastUserMessage = [...messages].reverse().find((m) => m.role === "user");
@@ -67,8 +66,6 @@ export async function POST(req: Request) {
 
     const systemPrompt = `${SYSTEM_PROMPT_HEADER}\n\n---\nCONTEXT:\n${contextBlock}\n---`;
 
-    const trimmedHistory = messages.slice(-MAX_HISTORY_MESSAGES);
-
     const groqResponse = await fetch(
       "https://api.groq.com/openai/v1/chat/completions",
       {
@@ -81,10 +78,13 @@ export async function POST(req: Request) {
           model: GROQ_MODEL,
           messages: [
             { role: "system", content: systemPrompt },
-            ...trimmedHistory.map((m) => ({ role: m.role, content: m.content })),
+            ...messages,
           ],
           temperature: 0.4,
-          max_tokens: 500,
+          // Reasoning tokens count against the limit, so keep reasoning short
+          // or the visible answer can come back empty.
+          reasoning_effort: "low",
+          max_completion_tokens: 1000,
           stream: true,
         }),
       }

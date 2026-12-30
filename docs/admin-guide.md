@@ -77,9 +77,9 @@ Use the tabs at the top of the admin (**Services**, **Process steps**, **Testimo
 
 | Tab | Shown on | Notes |
 |---|---|---|
-| **Services** | Home page, "Core Specializations" cards | Title, a short description (up to 300 characters) and an icon. |
+| **Services** | Home page, "Core Specializations" cards | Title, a short description (up to 300 characters), a cover picture of a related project, its case study link, an optional live link, and an icon used when there is no picture. |
 | **Process steps** | Home page, "The Engineering Protocol" | The numbers 01, 02, … follow the order, so just reorder with ↑ / ↓. |
-| **Testimonials** | Home page, "What Clients Say" | Only add **real** quotes, with the client's permission. The whole section stays hidden until at least one is published. |
+| **Testimonials** | Home page, "What Clients Say" | Only add **real** quotes, with the client's permission. A client photo or logo is optional. The whole section stays hidden until at least one is published. |
 | **Experience** | About page, "Experience" | One entry per job. Put the same **Person** name on entries that belong together, and they are grouped under that name. Hidden until one is published. |
 | **FAQ** | Home page, "System Clarifications" | Question (up to 200 characters) and answer (up to 1000, shown as one paragraph). The same list is given to search engines. The section is hidden while nothing is published. |
 

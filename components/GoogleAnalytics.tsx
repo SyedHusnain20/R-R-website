@@ -24,6 +24,13 @@ export default function GoogleAnalytics() {
             'analytics_storage': 'denied'
           });
 
+          // The banner only appears once, so restore an earlier "Accept" here.
+          try {
+            if (localStorage.getItem('rr_cookie_consent') === 'accepted') {
+              gtag('consent', 'update', { 'analytics_storage': 'granted' });
+            }
+          } catch (e) {}
+
           gtag('config', '${GA_MEASUREMENT_ID}', {
             page_path: window.location.pathname,
             send_page_view: true,

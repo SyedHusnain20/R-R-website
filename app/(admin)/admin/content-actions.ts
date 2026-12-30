@@ -3,6 +3,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import * as z from "zod";
+import { hasUploads, removeOrphanedFiles, uploadedFilesOf } from "@/lib/admin/cleanup";
 import { requireAdmin } from "@/lib/auth/session";
 import { CONTENT_TYPES, contentTag, isContentType, parseContent, type ContentType } from "@/lib/content/registry";
 
@@ -26,12 +27,20 @@ export async function saveContent(type: string, id: string | null, values: Recor
   if (!parsed.success) return { error: parsed.error.issues.map((i) => i.message).join(". ") };
 
   const row = { ...parsed.data, published: Boolean(published) };
-  const table = supabase.from(CONTENT_TYPES[kind].table);
-  const { error } = id
-    ? await table.update(row).eq("id", z.uuid().parse(id)).select("id").single()
+  const name = CONTENT_TYPES[kind].table;
+  const rowId = id ? z.uuid().parse(id) : null;
+  const before = rowId && hasUploads(name) ? await uploadedFilesOf(supabase, name, rowId) : [];
+
+  const table = supabase.from(name);
+  const { error } = rowId
+    ? await table.update(row).eq("id", rowId).select("id").single()
     : await table.insert({ ...row, sort_order: 1000 }); // new items go last
 
-  if (error) return { error: error.message };
+  if (error) {
+    // PGRST204: a column is missing, so the newest SQL file has not been run.
+    return { error: error.code === "PGRST204" ? "The database is out of date. Run supabase/phase10-design-update.sql, then supabase/phase11-live-link.sql, in the Supabase SQL Editor, then save again." : error.message };
+  }
+  await removeOrphanedFiles(supabase, before); // pictures replaced or removed in this save
   refresh(kind);
   redirect(`/admin/content/${kind}`);
 }
@@ -47,8 +56,12 @@ export async function toggleContent(type: string, id: string, published: boolean
 export async function deleteContent(type: string, id: string) {
   const { supabase } = await requireAdmin();
   const kind = checkType(type);
-  const { error } = await supabase.from(CONTENT_TYPES[kind].table).delete().eq("id", z.uuid().parse(id));
+  const name = CONTENT_TYPES[kind].table;
+  const rowId = z.uuid().parse(id);
+  const before = hasUploads(name) ? await uploadedFilesOf(supabase, name, rowId) : [];
+  const { error } = await supabase.from(name).delete().eq("id", rowId);
   if (error) throw new Error(error.message);
+  await removeOrphanedFiles(supabase, before);
   refresh(kind);
 }
 

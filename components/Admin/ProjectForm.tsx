@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
-import { createUploadUrl, saveProject } from "@/app/(admin)/admin/project-actions";
+import { saveProject } from "@/app/(admin)/admin/project-actions";
 import { CATEGORY_LIST } from "@/lib/categories";
-import { compressImage } from "@/lib/client/compress-image";
+import { uploadMedia } from "@/lib/client/upload";
 import { PROJECT_ICON_NAMES } from "@/lib/icons";
 import { projectSchema } from "@/lib/project-schema";
 import MarkdownField from "./MarkdownField";
@@ -55,33 +55,16 @@ const SECTIONS: [string, Field[]][] = [
   ]],
 ];
 
-const MB = 1024 * 1024;
-
 export default function ProjectForm({ id, values, published }: { id: string | null; values: Record<string, string>; published: boolean }) {
   const [message, setMessage] = useState("");
   const [uploads, setUploads] = useState(0);
   const [pending, startTransition] = useTransition();
   const uploading = uploads > 0;
 
-  /** Shrinks images, sends the file straight to Storage and returns its public link. */
   async function uploadFile(file: File, kind: MediaKind): Promise<string> {
     setUploads((n) => n + 1);
     try {
-      const ready = kind === "image" ? await compressImage(file) : file;
-      const limit = kind === "image" ? 5 : 25;
-      if (ready.size > limit * MB) {
-        throw new Error(`${file.name} is over ${limit} MB${kind === "image" ? " even after shrinking" : ""}`);
-      }
-
-      const target = await createUploadUrl(kind === "image" ? "project-images" : "project-files", ready.name);
-      if (!target.uploadUrl || !target.publicUrl) throw new Error(target.error ?? "could not get an upload link");
-
-      const body = new FormData();
-      body.append("cacheControl", "3600");
-      body.append("", ready);
-      const res = await fetch(target.uploadUrl, { method: "PUT", body });
-      if (!res.ok) throw new Error(`Storage refused the file (${res.status})`);
-      return target.publicUrl;
+      return await uploadMedia(file, kind);
     } finally {
       setUploads((n) => n - 1);
     }

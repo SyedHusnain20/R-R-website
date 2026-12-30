@@ -18,8 +18,11 @@ function getInitials(name: string): string {
  */
 export default async function Testimonials() {
   const published = await getTestimonials();
-  const isSample = published.length === 0;
+  // Sample cards are a local design preview only: visitors must never see them.
+  const isSample = published.length === 0 && process.env.NODE_ENV !== "production";
   const testimonials = isSample ? SAMPLE_REVIEWS : published;
+  // The header and footer link to #reviews, so keep the anchor.
+  if (testimonials.length === 0) return <div id="reviews" />;
 
   return (
     <section

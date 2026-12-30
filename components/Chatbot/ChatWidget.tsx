@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MessageCircle, X, Send, Loader2 } from "lucide-react";
+import { MAX_QUESTION_LENGTH } from "@/lib/chatbot/request";
 
 interface Message {
   role: "user" | "assistant";
@@ -140,6 +141,7 @@ export default function ChatWidget() {
             <input
               type="text"
               value={input}
+              maxLength={MAX_QUESTION_LENGTH}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Ask about our services…"
