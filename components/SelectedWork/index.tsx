@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
+import { Reveal } from "@/components/Motion/Reveal";
 import { canOptimizeImage, safeUrl } from "@/lib/media";
 import { getProjectIcon } from "@/lib/icons";
 import type { Project } from "@/lib/types";
@@ -235,18 +236,19 @@ export default function SelectedWork({ projects }: { projects: Project[] }) {
       id="work"
       className="rr-section pt-[clamp(60px,7vw,120px)] bg-[#070b0c]"
     >
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <Reveal className="flex flex-wrap items-end justify-between gap-4">
         <h2 className="rr-h2 text-[#e9efee]">Selected work</h2>
         <p className="font-mono-custom text-[13px] text-[#a5b3b1]">
           0{large.length + small.length} featured case studies
         </p>
-      </div>
+      </Reveal>
 
       {/* 2 Large Full-Width Projects (one per row) */}
       {large.map((project, idx) => {
         const liveUrl = safeUrl(project.liveUrl);
         return (
-          <article key={project.id} className="mt-[clamp(40px,4.5vw,72px)] group">
+          <Reveal key={project.id} delay={idx * 0.08} className="mt-[clamp(40px,4.5vw,72px)] group">
+            <article>
             <Link
               href={`/projects/${project.slug}`}
               className="block rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#fbba6b]"
@@ -299,7 +301,8 @@ export default function SelectedWork({ projects }: { projects: Project[] }) {
                 </div>
               </div>
             </div>
-          </article>
+            </article>
+          </Reveal>
         );
       })}
 
@@ -309,7 +312,8 @@ export default function SelectedWork({ projects }: { projects: Project[] }) {
           {small.map((project, idx) => {
             const liveUrl = safeUrl(project.liveUrl);
             return (
-              <article key={project.id} className="group flex flex-col">
+              <Reveal key={project.id} delay={idx * 0.1} className="group flex flex-col">
+              <article className="flex flex-col flex-1">
                 <Link
                   href={`/projects/${project.slug}`}
                   className="block rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#fbba6b]"
@@ -360,6 +364,7 @@ export default function SelectedWork({ projects }: { projects: Project[] }) {
                   )}
                 </div>
               </article>
+              </Reveal>
             );
           })}
         </div>

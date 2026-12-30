@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Target, ShieldCheck, Rocket, Users } from "lucide-react";
 import Experience from "@/components/Experience";
+import { Reveal } from "@/components/Motion/Reveal";
 
 export const metadata: Metadata = {
   title: "About Us — Meet the Founders",
@@ -67,7 +68,8 @@ export default function AboutPage() {
   return (
     <>
       {/* Page Header */}
-      <section className="pt-32 md:pt-40 pb-16 px-5 md:px-[64px] max-w-[1280px] mx-auto">
+      <Reveal>
+      <section className="pt-20 md:pt-28 pb-16 px-5 md:px-[64px] max-w-[1280px] mx-auto">
         <h6 className="font-mono-custom text-xs text-primary uppercase mb-4 tracking-widest font-semibold">
           Who We Are
         </h6>
@@ -82,8 +84,10 @@ export default function AboutPage() {
           production-ready solutions that solve real business challenges and create lasting value.&quot;
         </p>
       </section>
+      </Reveal>
 
       {/* Founders */}
+      <Reveal delay={0.08}>
       <section className="px-5 md:px-[64px] max-w-[1280px] mx-auto pb-24">
         <h2 className="font-headline text-2xl sm:text-3xl uppercase mb-12 font-bold tracking-tight">
           The Founders
@@ -93,13 +97,14 @@ export default function AboutPage() {
             const isSecondary = founder.accent === "secondary";
             const ringClass = isSecondary ? "border-secondary" : "border-primary";
             const roleClass = isSecondary ? "text-secondary" : "text-primary";
+            const hoverClass = isSecondary ? "hover:border-secondary/50" : "hover:border-primary/50";
             return (
               <div
                 key={founder.name}
-                className="border border-outline-variant bg-surface-container-low rounded-sm p-8 flex flex-col items-start"
+                className={`border border-[#223031] bg-[#131c1d] rounded-[8px] p-8 flex flex-col items-start transition-all duration-300 hover:-translate-y-1 ${hoverClass}`}
               >
                 <div
-                  className={`relative w-24 h-24 mb-6 rounded-full border-2 ${ringClass} p-1 overflow-hidden bg-surface-container-low`}
+                  className={`relative w-24 h-24 mb-6 rounded-full border-2 ${ringClass} p-1 overflow-hidden bg-[#0d1415]`}
                 >
                   <Image
                     fill
@@ -109,13 +114,13 @@ export default function AboutPage() {
                     src={founder.img}
                   />
                 </div>
-                <h3 className="font-headline text-xl uppercase font-bold text-on-surface mb-1">
+                <h3 className="font-headline text-xl uppercase font-bold text-[#e9efee] mb-1">
                   {founder.name}
                 </h3>
                 <p className={`font-mono-custom text-xs tracking-wider font-semibold mb-4 ${roleClass}`}>
                   {founder.role}
                 </p>
-                <p className="text-on-surface-variant font-body text-sm leading-relaxed">
+                <p className="text-[#a5b3b1] font-body text-sm leading-relaxed">
                   {founder.bio}
                 </p>
               </div>
@@ -123,6 +128,7 @@ export default function AboutPage() {
           })}
         </div>
       </section>
+      </Reveal>
 
       {/* Work history (hidden until the admin publishes an entry) */}
       <Experience />
@@ -155,22 +161,22 @@ export default function AboutPage() {
       </section>
 
       {/* CTA */}
-      <section className="px-5 md:px-[64px] max-w-[1280px] mx-auto pb-32">
-        <div className="border border-outline-variant/30 rounded-md bg-surface-container-low/40 backdrop-blur-sm py-14 px-8 text-center">
-          <h3 className="font-headline text-2xl sm:text-3xl uppercase font-bold tracking-tight mb-4">
+      <Reveal>
+      <section className="px-5 md:px-[64px] max-w-[1280px] mx-auto pb-28">
+        <div className="border border-[#223031] rounded-[8px] bg-[#0d1415] py-14 px-8 text-center relative overflow-hidden">
+          <div aria-hidden="true" className="absolute top-0 left-1/2 -translate-x-1/2 w-48 line-fade opacity-70 pointer-events-none" />
+          <h3 className="font-headline text-2xl sm:text-3xl font-semibold tracking-tight text-[#e9efee] mb-4">
             Want to work with us?
           </h3>
-          <p className="text-on-surface-variant font-body text-sm sm:text-base mb-8 max-w-xl mx-auto">
+          <p className="text-[#a5b3b1] font-body text-sm sm:text-base mb-8 max-w-xl mx-auto">
             Tell us about your project and we&apos;ll get back to you with an honest read on scope, timeline, and cost.
           </p>
-          <Link
-            href="/#contact"
-            className="inline-flex items-center gap-2 bg-secondary text-on-secondary px-8 py-4 font-mono-custom text-xs uppercase tracking-widest hover:brightness-110 transition-all duration-300 font-semibold rounded-sm"
-          >
-            Get In Touch
+          <Link href="/#contact" className="rr-btn">
+            Start a project
           </Link>
         </div>
       </section>
+      </Reveal>
     </>
   );
 }

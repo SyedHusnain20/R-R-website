@@ -3,10 +3,13 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { motion } from "framer-motion";
 import { Loader2 } from "lucide-react";
 import { PROJECT_TYPES } from "@/lib/contact";
 import { contactSchema, type ContactInput } from "@/lib/schema";
 import { submitContactForm } from "@/app/actions/contact";
+
+const EASE = [0.16, 1, 0.3, 1] as const;
 
 export default function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -60,9 +63,14 @@ export default function Contact() {
   return (
     <section
       id="contact"
-      className="rr-section rr-contact-bg grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-[clamp(36px,6vw,110px)] items-start"
+      className="rr-section rr-contact-bg border-t border-[#223031]/70 relative overflow-hidden grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-[clamp(36px,6vw,110px)] items-start"
     >
-      <div>
+      <motion.div
+        initial={{ opacity: 0, y: 26 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: "some" }}
+        transition={{ duration: 0.72, ease: EASE }}
+      >
         <h2 className="rr-h2 text-[#e9efee] lg:text-[clamp(38px,5.3vw,84px)]">
           What should we automate first?
         </h2>
@@ -112,9 +120,17 @@ export default function Contact() {
             Facebook
           </a>
         </div>
-      </div>
+      </motion.div>
 
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="w-full">
+      <motion.form
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: "some" }}
+        transition={{ duration: 0.75, delay: 0.1, ease: EASE }}
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+        className="w-full"
+      >
         {/* Spam trap: off screen and skipped by keyboard and screen readers */}
         <div aria-hidden="true" className="absolute -left-[9999px] h-0 overflow-hidden">
           <input type="text" tabIndex={-1} autoComplete="off" {...register("hp")} />
@@ -219,7 +235,7 @@ export default function Contact() {
         >
           {submitResult?.message ?? ""}
         </p>
-      </form>
+      </motion.form>
     </section>
   );
 }

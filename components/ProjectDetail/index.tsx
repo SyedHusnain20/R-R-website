@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Code2, Download } from "lucide-react";
+import { Reveal } from "@/components/Motion/Reveal";
 import { CATEGORIES } from "@/lib/categories";
 import { getProjectIcon } from "@/lib/icons";
 import { canOptimizeImage, getDownloadUrl, getVideoEmbedUrl, isPdfUrl, safeUrl } from "@/lib/media";
@@ -348,12 +349,14 @@ function CaseSection({
   children: React.ReactNode;
 }) {
   return (
-    <section>
-      <h2 className="font-headline font-semibold text-[clamp(26px,2.8vw,38px)] leading-[1.12] tracking-[-0.03em] text-[#e9efee] mb-6">
-        {title}
-      </h2>
-      {children}
-    </section>
+    <Reveal>
+      <section>
+        <h2 className="font-headline font-semibold text-[clamp(26px,2.8vw,38px)] leading-[1.12] tracking-[-0.03em] text-[#e9efee] mb-6 border-l-2 border-[#69d8d0] pl-5">
+          {title}
+        </h2>
+        {children}
+      </section>
+    </Reveal>
   );
 }
 

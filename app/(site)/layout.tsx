@@ -3,6 +3,7 @@ import Footer from "@/components/Footer";
 import ChatWidget from "@/components/Chatbot/ChatWidget";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import CookieBanner from "@/components/CookieBanner";
+import { MotionProvider } from "@/components/Motion/Reveal";
 
 /**
  * Layout for the public website. Everything that is "site chrome"
@@ -13,7 +14,7 @@ export default function SiteLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <>
+    <MotionProvider>
       <GoogleAnalytics />
       <div className="flex flex-col min-h-screen bg-[var(--bg)] text-[var(--ink)] selection:bg-[#69d8d0]/25 selection:text-[#e9efee]">
         <a
@@ -30,6 +31,6 @@ export default function SiteLayout({
       </div>
       <ChatWidget />
       <CookieBanner />
-    </>
+    </MotionProvider>
   );
 }
