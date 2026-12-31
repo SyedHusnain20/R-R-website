@@ -1,33 +1,36 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk, Unbounded } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+// Fonts are self-hosted so the build never depends on Google Fonts
+// (see vercel/next.js#99114).
+const inter = localFont({
+  src: "./fonts/inter-latin-wght-normal.woff2",
+  weight: "400 600",
   variable: "--font-inter",
   display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+const spaceGrotesk = localFont({
+  src: "./fonts/space-grotesk-latin-wght-normal.woff2",
+  weight: "500 700",
   variable: "--font-space-grotesk",
   display: "swap",
 });
 
-const unbounded = Unbounded({
-  subsets: ["latin"],
-  weight: ["600", "700"],
+const unbounded = localFont({
+  src: "./fonts/unbounded-latin-wght-normal.woff2",
+  weight: "600 700",
   variable: "--font-unbounded",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const jetbrainsMono = localFont({
+  src: "./fonts/jetbrains-mono-latin-wght-normal.woff2",
+  weight: "400 500",
   variable: "--font-jetbrains-mono",
   display: "swap",
+  adjustFontFallback: false,
 });
 
 const baseUrl = "https://rrdigitalsolutions.org";
