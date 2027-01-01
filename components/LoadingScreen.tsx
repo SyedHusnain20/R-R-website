@@ -43,7 +43,7 @@ export default function LoadingScreen() {
           {/* Animated bar */}
           <div className="w-48 h-[2px] bg-outline-variant/20 rounded-full overflow-hidden">
             <motion.div
-              className="h-full bg-gradient-to-r from-primary via-secondary to-primary rounded-full"
+              className="h-full bg-gradient-to-r from-primary via-silver to-primary rounded-full"
               initial={{ x: "-100%" }}
               animate={{ x: "100%" }}
               transition={{

@@ -48,7 +48,7 @@ export default function ProcessClient({ steps }: { steps: ProcessStep[] }) {
                 viewport={{ once: true, amount: "some" }}
                 transition={{ duration: 0.45, delay: i * 0.12 + 0.1, ease: EASE }}
                 className={`absolute left-0 top-[-5.5px] w-[11px] h-[11px] rounded-full transition-transform duration-300 group-hover:scale-125 ${
-                  isLast ? "bg-[#fbba6b]" : "bg-[#69d8d0]"
+                  isLast ? "bg-[#e9efee]" : "bg-[#69d8d0]"
                 }`}
               />
               <span className="block font-mono-custom text-xs text-[#69d8d0]/80 mb-2">

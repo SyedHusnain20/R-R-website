@@ -13,7 +13,7 @@ export default function Hero() {
 
   return (
     <section
-      className="relative min-h-[calc(100svh-72px)] md:h-[calc(100svh-72px)] md:min-h-[520px] md:max-h-[920px] flex flex-col justify-center overflow-hidden rr-gutter py-[clamp(32px,6vh,72px)] max-md:justify-start max-md:pt-10 max-md:min-h-0 max-md:pb-[min(92vw,500px)]"
+      className="relative min-h-[calc(100svh-72px)] md:h-[calc(100svh-72px)] md:min-h-[520px] md:max-h-[920px] flex flex-col justify-center overflow-hidden rr-gutter py-[clamp(32px,6vh,72px)] max-md:justify-start max-md:pt-10 max-md:min-h-0 max-md:pb-[min(132vw,760px)]"
       aria-label="Hero"
     >
       {webglOk && (
@@ -40,7 +40,7 @@ export default function Hero() {
               <span style={{ animationDelay: "320ms" }}>the</span>
             </span>{" "}
             <span className="rr-word">
-              <span className="text-[#fbba6b]" style={{ animationDelay: "430ms" }}>
+              <span className="text-[var(--am)]" style={{ animationDelay: "430ms" }}>
                 busywork.
               </span>
             </span>

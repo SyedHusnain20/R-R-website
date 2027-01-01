@@ -8,7 +8,7 @@ import { CONTENT_TYPES, CONTENT_TYPE_KEYS, contentToValues, isContentType, parse
 import { knowledgeBase } from "../lib/chatbot/knowledge";
 import { retrieveRelevantChunks } from "../lib/chatbot/retrieval";
 import { parseChatMessages } from "../lib/chatbot/request";
-import { escapeHtml, isPhone, PROJECT_TYPES, replyLink } from "../lib/contact";
+import { CONTACT_JOBS, contactMessage, escapeHtml, isPhone, PROJECT_TYPES, replyLink, projectTypeFor } from "../lib/contact";
 import { contactSchema } from "../lib/schema";
 import { createThrottle } from "../lib/throttle";
 import { fitWithin } from "../lib/client/compress-image";
@@ -183,6 +183,23 @@ const inquiry = { name: "Test", email: "a@b.co", projectType: "AI Automation", m
 check("every project type offered by the form is accepted", () => {
   for (const projectType of PROJECT_TYPES) {
     assert.equal(contactSchema.safeParse({ ...inquiry, projectType }).success, true, projectType);
+  }
+});
+
+check("the form's answers become one message with a matching project type", () => {
+  assert.equal(
+    contactMessage({ job: "Reports", tools: ["Excel", "SAP"], details: "  Every Monday  " }),
+    "Automate first: Reports\nUses today: Excel, SAP\nEvery Monday"
+  );
+  assert.equal(contactMessage({ job: "", tools: [], details: "Just this" }), "Just this");
+  assert.equal(projectTypeFor("Reports"), "Data Analytics");
+  assert.equal(projectTypeFor(""), "AI Automation");
+});
+
+check("every job offered by the form makes a message the inbox accepts", () => {
+  for (const { label } of CONTACT_JOBS) {
+    const message = contactMessage({ job: label, tools: [], details: "" });
+    assert.equal(contactSchema.safeParse({ ...inquiry, message, projectType: projectTypeFor(label) }).success, true, label);
   }
 });
 

@@ -6,6 +6,7 @@ import Testimonials from "@/components/Testimonials";
 import About from "@/components/About";
 import FAQ from "@/components/FAQ";
 import Contact from "@/components/Contact";
+import ScrollLine from "@/components/ScrollLine";
 import SmoothScroll from "@/components/SmoothScroll";
 import { getFaqs } from "@/lib/content";
 import { getPublishedProjects } from "@/lib/projects";
@@ -42,29 +43,31 @@ export default async function Home() {
       {/* Lenis smooth scrolling */}
       <SmoothScroll />
 
-      {/* 1. Hero Section */}
-      <Hero />
+      <ScrollLine>
+        {/* 1. Hero Section */}
+        <Hero />
 
-      {/* 2. Selected work (4 projects: 2 large + 2 small) */}
-      <SelectedWork projects={projects} />
+        {/* 2. Selected work (4 projects: 2 large + 2 small) */}
+        <SelectedWork projects={projects} />
 
-      {/* 3. What we built (Services with image + project link) */}
-      <Services />
+        {/* 3. What we built (Services with image + project link) */}
+        <Services />
 
-      {/* 4. How a project runs */}
-      <Process />
+        {/* 4. How a project runs */}
+        <Process />
 
-      {/* 5. Customer review */}
-      <Testimonials />
+        {/* 5. Customer review */}
+        <Testimonials />
 
-      {/* 6. You work with the engineers (About) */}
-      <About />
+        {/* 6. You work with the engineers (About) */}
+        <About />
 
-      {/* 7. FAQ */}
-      <FAQ items={faqs} />
+        {/* 7. FAQ */}
+        <FAQ items={faqs} />
 
-      {/* 8. What should we automate first? (Contact) */}
-      <Contact />
+        {/* 8. What should we automate first? (Contact) */}
+        <Contact />
+      </ScrollLine>
     </>
   );
 }

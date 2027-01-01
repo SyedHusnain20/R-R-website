@@ -121,7 +121,7 @@ function StageVisual({
               <span
                 aria-hidden="true"
                 className={`absolute left-[3px] top-1/2 -translate-y-1/2 w-[13px] h-[13px] rounded-full z-10 ${
-                  i === steps.length - 1 ? "bg-[#fbba6b]" : "bg-[#69d8d0]"
+                  i === steps.length - 1 ? "bg-[#e9efee]" : "bg-[#69d8d0]"
                 }`}
               />
               {i < steps.length - 1 && (
@@ -155,7 +155,7 @@ function StageVisual({
             <Icon size={24} strokeWidth={1.6} aria-hidden="true" />
           </div>
           {project.tag && (
-            <span className="font-mono-custom text-[12px] text-[#fbba6b] tracking-wide">
+            <span className="font-mono-custom text-[12px] text-[#69d8d0] tracking-wide">
               {project.tag}
             </span>
           )}
@@ -251,7 +251,7 @@ export default function SelectedWork({ projects }: { projects: Project[] }) {
             <article>
             <Link
               href={`/projects/${project.slug}`}
-              className="block rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#fbba6b]"
+              className="block rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e9efee]"
               aria-label={`View ${project.title} case study`}
             >
               <StageVisual
@@ -293,7 +293,7 @@ export default function SelectedWork({ projects }: { projects: Project[] }) {
                       href={liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[14px] text-[#a5b3b1] hover:text-[#fbba6b] transition-colors inline-flex items-center min-h-[40px]"
+                      className="text-[14px] text-[#a5b3b1] hover:text-[#69d8d0] transition-colors inline-flex items-center min-h-[40px]"
                     >
                       Live demo
                     </a>
@@ -316,7 +316,7 @@ export default function SelectedWork({ projects }: { projects: Project[] }) {
               <article className="flex flex-col flex-1">
                 <Link
                   href={`/projects/${project.slug}`}
-                  className="block rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#fbba6b]"
+                  className="block rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e9efee]"
                   aria-label={`View ${project.title} case study`}
                 >
                   <StageVisual
@@ -357,7 +357,7 @@ export default function SelectedWork({ projects }: { projects: Project[] }) {
                       href={liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[14px] text-[#a5b3b1] hover:text-[#fbba6b] transition-colors inline-flex items-center min-h-[40px]"
+                      className="text-[14px] text-[#a5b3b1] hover:text-[#69d8d0] transition-colors inline-flex items-center min-h-[40px]"
                     >
                       Live demo
                     </a>

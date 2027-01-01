@@ -28,7 +28,7 @@ export default function FAQ({ items }: { items: Faq[] }) {
     >
       <div
         aria-hidden="true"
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-56 line-fade-gold opacity-60 pointer-events-none"
+        className="absolute top-0 left-1/2 -translate-x-1/2 w-56 line-fade opacity-60 pointer-events-none"
       />
 
       <div className="max-w-3xl mx-auto">
@@ -76,7 +76,7 @@ export default function FAQ({ items }: { items: Faq[] }) {
                     animate={{ rotate: isOpen ? 180 : 0 }}
                     transition={{ duration: 0.28, ease: EASE }}
                     className={`shrink-0 transition-colors ${
-                      isOpen ? "text-[#fbba6b]" : "text-[#69d8d0]"
+                      isOpen ? "text-[#e9efee]" : "text-[#69d8d0]"
                     }`}
                   >
                     <ChevronDown size={20} />

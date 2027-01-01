@@ -9,7 +9,9 @@
   --ink: #e9efee;
   --dim: #a5b3b1;
   --t: #69d8d0;
+  /* Ember means "act here": main buttons and the hero's "busywork." only. */
   --am: #fbba6b;
+  --err: #ff8b7b;
   --g: max(4.4vw, 20px);
   --e: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -23,6 +25,8 @@
   --color-primary-container: #23a19a;
   --color-secondary: #fbba6b;
   --color-on-secondary: #1c1204;
+  --color-silver: #dfe3e5;
+  --color-on-silver: #0b1213;
 
   --color-background-custom: #070b0c;
   --color-on-background: #e9efee;
@@ -76,7 +80,7 @@
   }
 
   :where(a, button, summary, select, textarea, input, [tabindex]):focus-visible {
-    outline: 2px solid var(--am);
+    outline: 2px solid var(--ink);
     outline-offset: 3px;
   }
 }
@@ -206,16 +210,16 @@
 .rr-stage-2 {
   aspect-ratio: 16 / 8.6;
   background:
-    radial-gradient(100% 110% at 92% 10%, #5b3f1d, transparent 62%),
+    radial-gradient(100% 110% at 92% 10%, #1b4a52, transparent 62%),
     radial-gradient(80% 100% at 0% 100%, #103234, transparent 70%),
-    #110f0b;
+    #0a1416;
 }
 
 .rr-stage-sm-a {
   aspect-ratio: 4 / 3;
   background:
-    radial-gradient(100% 110% at 100% 0, #6b4a21, transparent 62%),
-    #14110c;
+    radial-gradient(100% 110% at 100% 0, #1b4a52, transparent 62%),
+    #0a1416;
 }
 
 .rr-stage-sm-b {
@@ -263,7 +267,7 @@
 }
 
 .rr-proc-item:last-child::before {
-  background: var(--am);
+  background: var(--ink);
 }
 
 /* Legacy helper classes retained for admin & subpages */
@@ -278,19 +282,13 @@
   border-color: #69d8d0;
 }
 
-.glow-secondary:hover {
-  box-shadow: 0 0 20px rgba(251, 186, 107, 0.2);
-  border-color: #fbba6b;
+.glow-silver:hover {
+  box-shadow: 0 0 20px rgba(223, 227, 229, 0.14);
+  border-color: #dfe3e5;
 }
 
 .line-fade {
   background: linear-gradient(90deg, transparent, #69d8d0, transparent);
-  height: 1px;
-  width: 100%;
-}
-
-.line-fade-gold {
-  background: linear-gradient(90deg, transparent, #fbba6b, transparent);
   height: 1px;
   width: 100%;
 }
@@ -304,6 +302,98 @@
 /* Contact section atmospheric teal glow from option-1 */
 .rr-contact-bg {
   background: radial-gradient(75% 110% at 0 100%, #124d4c, transparent 70%), var(--bg);
+}
+
+/* Pointing at one founder dims the other */
+.rr-founders > a {
+  transition: opacity 0.35s;
+}
+
+@media (hover: hover) {
+  .rr-founders:hover > a:not(:hover) {
+    opacity: 0.5;
+  }
+}
+
+/* Contact form */
+.rr-choice {
+  position: relative;
+}
+
+.rr-choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.rr-choice span {
+  display: flex;
+  align-items: center;
+  min-height: 50px;
+  padding: 0 18px;
+  border: 1px solid #6d8583;
+  border-radius: 4px;
+  background: #0a1112;
+  font-size: 16px;
+  font-weight: 500;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.rr-choice:hover span {
+  border-color: var(--t);
+}
+
+.rr-choice input:checked + span {
+  background: var(--t);
+  border-color: var(--t);
+  color: #04201e;
+}
+
+.rr-choice input:focus-visible + span {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.rr-progress {
+  height: 4px;
+  background: linear-gradient(90deg, var(--t) 50%, #33494b 50%) 100% 0 / 201% 100%;
+  transition: background-position 0.5s var(--e);
+}
+
+.rr-progress[data-done="true"] {
+  background-position: 0 0;
+}
+
+.rr-next {
+  padding: 16px 18px;
+  border-radius: 4px;
+  background: #0b1517;
+  box-shadow: 0 0 0 1px #2b4140;
+}
+
+.rr-step {
+  animation: rr-step-in 0.5s var(--e);
+}
+
+@keyframes rr-step-in {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rr-step {
+    animation: none;
+  }
+  .rr-progress,
+  .rr-choice span {
+    transition: none;
+  }
 }
 
 /* FAQ accordion indicator matching option-1 */
@@ -347,6 +437,147 @@ html.lenis body {
   pointer-events: none;
 }
 
+/* Labels on the hero globe */
+.rr-globe-tags {
+  -webkit-user-select: none;
+  user-select: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rr-globe-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.rr-globe-tag::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 5px rgba(105, 216, 208, 0.35), 0 0 26px 6px rgba(105, 216, 208, 0.55);
+  scale: 0;
+  transition: scale 0.5s var(--e);
+}
+
+.rr-globe-tag > div {
+  width: max-content;
+  max-width: 236px;
+  padding: 11px 16px 12px;
+  border-radius: 6px;
+  background: rgba(5, 11, 13, 0.93);
+  box-shadow: 0 0 0 1px #33565a, 0 18px 40px rgba(0, 0, 0, 0.5);
+  transform: translate(var(--dx, 18px), var(--dy, -50%)) scale(0.7);
+  opacity: 0;
+  transition: opacity 0.25s, transform 0.55s var(--e);
+}
+
+.rr-globe-tag b {
+  display: block;
+  font: 600 17px/1.25 var(--font-headline);
+}
+
+.rr-globe-tag span {
+  display: block;
+  font-size: 14px;
+  line-height: 1.35;
+  color: #b4c4c5;
+}
+
+.rr-globe-tag:last-child > div {
+  background: var(--t);
+  color: #04201e;
+}
+
+.rr-globe-tag:last-child span {
+  color: #0a2f2c;
+}
+
+.rr-globe-tag[data-on="true"]::before {
+  scale: 1;
+}
+
+.rr-globe-tag[data-on="true"] > div {
+  opacity: 1;
+  transform: translate(var(--dx, 18px), var(--dy, -50%));
+}
+
+@media (max-width: 900px) {
+  .rr-globe-tag > div {
+    padding: 8px 12px 9px;
+  }
+  .rr-globe-tag b {
+    font-size: 15px;
+  }
+  .rr-globe-tag span {
+    font-size: 13px;
+  }
+}
+
+/* Line from the globe down the left margin */
+.rr-line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.rr-line path {
+  fill: none;
+  stroke-width: 2;
+}
+
+.rr-line-track {
+  stroke: #7f9a9c;
+  opacity: 0.24;
+}
+
+.rr-line-drawn {
+  stroke: var(--t);
+}
+
+.rr-line g circle {
+  r: 5px;
+  fill: #5f787a;
+  transition: fill 0.3s, r 0.5s var(--e);
+}
+
+.rr-line g circle[data-on="true"] {
+  r: 8px;
+  fill: var(--t);
+}
+
+.rr-line-head {
+  r: 5px;
+  fill: #fff;
+  stroke: rgba(105, 216, 208, 0.45);
+  stroke-width: 9;
+  opacity: 0;
+}
+
+@media (max-width: 767px) {
+  .rr-line g circle {
+    r: 3px;
+  }
+  .rr-line g circle[data-on="true"] {
+    r: 5px;
+  }
+  .rr-line-head {
+    r: 4px;
+    stroke-width: 6;
+  }
+}
+
 /* Word-by-word reveal */
 @keyframes rr-word-in {
   from {
@@ -376,6 +607,10 @@ html.lenis body {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .rr-globe-tag::before,
+  .rr-globe-tag > div {
+    transition: none;
   }
   .rr-word > span {
     animation: none;

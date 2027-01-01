@@ -45,14 +45,14 @@ export const CATEGORIES: Record<CategoryKey, Category> = {
     description:
       "Process automation, dashboards and data tooling built with Excel, Power BI, Power Automate and similar platforms.",
     style: {
-      border: "hover:border-secondary",
-      glow: "hover:shadow-[0_0_30px_rgba(251,186,107,0.15)]",
-      badge: "text-secondary bg-on-secondary/10 border-secondary/20",
-      icon: "text-secondary",
-      titleHover: "group-hover:text-secondary",
-      link: "text-secondary",
-      bar: "border-secondary",
-      solid: "bg-secondary text-on-secondary",
+      border: "hover:border-silver",
+      glow: "hover:shadow-[0_0_30px_rgba(223,227,229,0.15)]",
+      badge: "text-silver bg-silver/10 border-silver/20",
+      icon: "text-silver",
+      titleHover: "group-hover:text-silver",
+      link: "text-silver",
+      bar: "border-silver",
+      solid: "bg-silver text-on-silver",
     },
   },
   "ai-software": {

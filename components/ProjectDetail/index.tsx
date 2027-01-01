@@ -10,7 +10,7 @@ import Gallery from "./Gallery";
 import Markdown from "./Markdown";
 
 /**
- * Full case-study page redesigned in the option-1-globe obsidian/teal/amber
+ * Full case-study page redesigned in the option-1-globe obsidian/teal
  * editorial language. Renders only what it is given (used by both the live page
  * and the admin draft preview). Every optional section hides when empty.
  */
@@ -161,7 +161,7 @@ export default function ProjectDetail({
                     key={i}
                     className="rounded-[8px] border border-[#223031] bg-[#0d1415] p-6"
                   >
-                    <p className="font-headline font-semibold text-[clamp(32px,3.6vw,48px)] leading-none text-[#fbba6b] tracking-[-0.03em] break-words">
+                    <p className="font-headline font-semibold text-[clamp(32px,3.6vw,48px)] leading-none text-[#69d8d0] tracking-[-0.03em] break-words">
                       {metric.value}
                     </p>
                     <p className="text-[15px] text-[#a5b3b1] mt-3 leading-[1.5]">
@@ -191,7 +191,7 @@ export default function ProjectDetail({
                       <span
                         aria-hidden="true"
                         className={`absolute left-[2px] top-[27px] w-[12px] h-[12px] rounded-full z-10 ${
-                          i === steps.length - 1 ? "bg-[#fbba6b]" : "bg-[#69d8d0]"
+                          i === steps.length - 1 ? "bg-[#e9efee]" : "bg-[#69d8d0]"
                         }`}
                       />
                       {i < steps.length - 1 && (

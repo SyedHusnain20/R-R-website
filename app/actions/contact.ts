@@ -9,9 +9,9 @@ import { createThrottle } from "@/lib/throttle";
 
 const SUCCESS = {
   success: true,
-  message: "Transmission received. Our engineering team will review your requirements.",
+  message: "Your message has been sent.",
 };
-const FAILURE = { success: false, message: "An internal system error occurred. Please try again." };
+const FAILURE = { success: false, message: "Your message could not be sent. Please try again, or use WhatsApp." };
 
 // 5 messages per visitor every 15 minutes.
 const limiter = createThrottle(5, 15 * 60 * 1000);
@@ -84,7 +84,7 @@ export async function submitContactForm(data: ContactInput) {
     return {
       success: false,
       errors: validation.error.flatten().fieldErrors,
-      message: "Validation failed.",
+      message: "Please check your answers and try again.",
     };
   }
 

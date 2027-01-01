@@ -23,7 +23,7 @@ const filterTabs: { key: ProjectFilter; label: string; activeClass: string }[] =
   {
     key: "business",
     label: "Automation & Analytics",
-    activeClass: "bg-secondary text-on-secondary border-secondary",
+    activeClass: "bg-silver text-on-silver border-silver",
   },
   {
     key: "ai-software",
@@ -58,7 +58,7 @@ export default function Projects({
       className="scroll-mt-24 py-24 max-w-[1280px] mx-auto px-5 md:px-8 lg:px-[64px]"
     >
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16">
-        <h2 className="font-headline text-3xl sm:text-4xl md:text-5xl uppercase border-l-4 border-secondary pl-6 font-bold tracking-tight">
+        <h2 className="font-headline text-3xl sm:text-4xl md:text-5xl uppercase border-l-4 border-primary pl-6 font-bold tracking-tight">
           Technical Case Studies
         </h2>
 
@@ -125,7 +125,7 @@ export default function Projects({
       <div className="py-16 px-8 border border-outline-variant/30 rounded-md bg-surface-container-low/40 backdrop-blur-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
         {highlights.map((item) => (
           <div key={item.title} className="flex items-start gap-4">
-            <CheckCircle2 className="text-secondary w-5 h-5 shrink-0 mt-0.5" />
+            <CheckCircle2 className="text-primary w-5 h-5 shrink-0 mt-0.5" />
             <div>
               <h5 className="font-headline text-lg uppercase font-semibold text-on-surface mb-1">
                 {item.title}

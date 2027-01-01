@@ -26,7 +26,7 @@ export default function PrivacyPolicyPage() {
       <h6 className="font-mono-custom text-xs text-primary uppercase mb-4 tracking-widest font-semibold">
         Legal
       </h6>
-      <h1 className="font-headline text-4xl sm:text-5xl uppercase mb-4 font-bold tracking-tight border-l-4 border-secondary pl-6">
+      <h1 className="font-headline text-4xl sm:text-5xl uppercase mb-4 font-bold tracking-tight border-l-4 border-primary pl-6">
         Privacy Policy
       </h1>
       <p className="font-mono-custom text-xs text-on-surface-variant mb-16 pl-6">
@@ -114,7 +114,7 @@ export default function PrivacyPolicyPage() {
           If you have questions about this Privacy Policy or how your information is handled, contact us at{" "}
           <a href="mailto:hasnainzainulabdin@gmail.com" 
             className="text-primary hover:underline">
-            contact@rrdigitalsolutions.org
+            hasnainzainulabdin@gmail.com
           </a>
           .
         </p>

@@ -73,7 +73,7 @@ export default function AboutPage() {
         <h6 className="font-mono-custom text-xs text-primary uppercase mb-4 tracking-widest font-semibold">
           Who We Are
         </h6>
-        <h1 className="font-headline text-4xl sm:text-5xl md:text-6xl uppercase mb-8 font-bold tracking-tight border-l-4 border-secondary pl-6">
+        <h1 className="font-headline text-4xl sm:text-5xl md:text-6xl uppercase mb-8 font-bold tracking-tight border-l-4 border-primary pl-6">
           About R&amp;R Digital Solutions
         </h1>
         <p className="text-on-surface-variant font-body text-base sm:text-lg leading-relaxed max-w-3xl">
@@ -95,9 +95,9 @@ export default function AboutPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {founders.map((founder) => {
             const isSecondary = founder.accent === "secondary";
-            const ringClass = isSecondary ? "border-secondary" : "border-primary";
-            const roleClass = isSecondary ? "text-secondary" : "text-primary";
-            const hoverClass = isSecondary ? "hover:border-secondary/50" : "hover:border-primary/50";
+            const ringClass = isSecondary ? "border-silver" : "border-primary";
+            const roleClass = isSecondary ? "text-silver" : "text-primary";
+            const hoverClass = isSecondary ? "hover:border-silver/50" : "hover:border-primary/50";
             return (
               <div
                 key={founder.name}

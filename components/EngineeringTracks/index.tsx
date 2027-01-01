@@ -13,7 +13,7 @@ interface Track {
   description: string;
   capabilities: string[];
   icon: typeof BarChart3;
-  accent: "secondary" | "primary";
+  accent: "silver" | "primary";
   ctaLabel: string;
 }
 
@@ -37,7 +37,7 @@ const tracks: Track[] = [
       "Operational Reporting",
     ],
     icon: BarChart3,
-    accent: "secondary",
+    accent: "silver",
     ctaLabel: "Explore automation projects",
   },
   {
@@ -64,13 +64,13 @@ const tracks: Track[] = [
 ];
 
 const accentClasses = {
-  secondary: {
-    topLine: "from-secondary/80 via-secondary/25 to-transparent",
-    code: "text-secondary border-secondary/30 bg-secondary/5",
-    icon: "text-secondary border-secondary/50 bg-secondary/5",
-    hover: "hover:border-secondary/60 glow-secondary",
-    cta: "text-secondary hover:text-on-surface",
-    chip: "border-secondary/20 bg-secondary/5 text-secondary",
+  silver: {
+    topLine: "from-silver/80 via-silver/25 to-transparent",
+    code: "text-silver border-silver/30 bg-silver/5",
+    icon: "text-silver border-silver/50 bg-silver/5",
+    hover: "hover:border-silver/60 glow-silver",
+    cta: "text-silver hover:text-on-surface",
+    chip: "border-silver/20 bg-silver/5 text-silver",
   },
   primary: {
     topLine: "from-primary/80 via-primary/25 to-transparent",
@@ -94,7 +94,7 @@ export default function EngineeringTracks({
 
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-14 gap-6 relative z-10">
         <div>
-          <h6 className="font-mono-custom text-xs text-secondary uppercase mb-2 tracking-widest font-semibold">
+          <h6 className="font-mono-custom text-xs text-silver uppercase mb-2 tracking-widest font-semibold">
             Two Dedicated Practices
           </h6>
           <h2 className="font-headline text-3xl sm:text-4xl md:text-5xl uppercase font-bold tracking-tight border-l-4 border-primary pl-6">

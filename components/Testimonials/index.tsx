@@ -13,7 +13,7 @@ function getInitials(name: string): string {
 }
 
 /**
- * Customer review section styled in the option-1-globe obsidian/teal/amber language
+ * Customer review section styled in the option-1-globe obsidian/teal language
  * with smooth staggered entrance animations and optional client/org picture.
  */
 export default async function Testimonials() {
@@ -31,13 +31,13 @@ export default async function Testimonials() {
     >
       <div
         aria-hidden="true"
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-56 line-fade-gold opacity-60 pointer-events-none"
+        className="absolute top-0 left-1/2 -translate-x-1/2 w-56 line-fade opacity-60 pointer-events-none"
       />
 
       <Reveal className="flex flex-wrap items-end justify-between gap-4">
         <h2 className="rr-h2 text-[#e9efee]">Customer reviews</h2>
         {isSample && (
-          <p className="font-mono-custom text-[13px] text-[#fbba6b]">
+          <p className="font-mono-custom text-[13px] text-[#a5b3b1]">
             Sample preview — add verified reviews in admin
           </p>
         )}
@@ -50,14 +50,14 @@ export default async function Testimonials() {
         {testimonials.map((t, index) => {
           const imageUrl = safeUrl(t.imageUrl);
           const byline = [t.authorRole, t.company].filter(Boolean).join(" · ");
-          const isAmber = index % 2 === 1;
+          const isSilver = index % 2 === 1;
 
           return (
             <RevealItem key={t.id} className="h-full">
               <figure
                 className={`h-full rounded-[8px] border border-[#223031] bg-[#131c1d] p-[clamp(22px,2.2vw,34px)] flex flex-col justify-between gap-8 transition-all duration-300 hover:-translate-y-1 ${
-                  isAmber
-                    ? "hover:border-[#fbba6b]/50 hover:shadow-xl hover:shadow-black/30"
+                  isSilver
+                    ? "hover:border-[#dfe3e5]/50 hover:shadow-xl hover:shadow-black/30"
                     : "hover:border-[#69d8d0]/50 hover:shadow-xl hover:shadow-black/30"
                 }`}
               >
@@ -65,7 +65,7 @@ export default async function Testimonials() {
                   <Quote
                     size={20}
                     strokeWidth={1.6}
-                    className={isAmber ? "text-[#fbba6b]" : "text-[#69d8d0]"}
+                    className={isSilver ? "text-[#dfe3e5]" : "text-[#69d8d0]"}
                     aria-hidden="true"
                   />
                   <blockquote className="text-[#e9efee] text-[16px] sm:text-[17px] leading-[1.65] whitespace-pre-line">
@@ -89,8 +89,8 @@ export default async function Testimonials() {
                     <div
                       aria-hidden="true"
                       className={`w-12 h-12 rounded-[6px] border font-mono-custom text-[13px] font-medium flex items-center justify-center shrink-0 ${
-                        isAmber
-                          ? "border-[#fbba6b]/40 bg-[#fbba6b]/10 text-[#fbba6b]"
+                        isSilver
+                          ? "border-[#dfe3e5]/40 bg-[#dfe3e5]/10 text-[#dfe3e5]"
                           : "border-[#69d8d0]/40 bg-[#69d8d0]/10 text-[#69d8d0]"
                       }`}
                     >

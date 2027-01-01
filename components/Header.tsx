@@ -40,7 +40,7 @@ export default function Header() {
           className="flex items-center gap-2.5 sm:gap-3 min-h-[44px] no-underline shrink-0 group"
         >
           <Image
-            alt="R&R Digital Solutions logo — teal and gold emblem"
+            alt="R&R Digital Solutions logo — teal and silver emblem"
             className="h-8 sm:h-10 w-auto transition-transform duration-300 group-hover:scale-[1.03]"
             src="/logo.png"
             width={40}
@@ -73,7 +73,7 @@ export default function Header() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((open) => !open)}
-            className="md:hidden ml-1 p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-primary hover:text-secondary transition-colors cursor-pointer"
+            className="md:hidden ml-1 p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-primary hover:text-on-surface transition-colors cursor-pointer"
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileMenuOpen}
           >

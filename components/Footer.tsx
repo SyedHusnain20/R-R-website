@@ -4,14 +4,14 @@ import { Share2, Network, Users } from "lucide-react";
 
 /**
  * Footer restored from the previous design and harmonized with the
- * obsidian (#050809 / #223031), teal (#69d8d0), and amber (#fbba6b) palette.
+ * obsidian (#050809 / #223031), and teal (#69d8d0) palette.
  */
 export default function Footer() {
   return (
-    <footer className="bg-[#050809] border-t border-[#fbba6b]/20 pt-20 pb-10 mt-auto relative overflow-hidden">
+    <footer className="bg-[#050809] border-t border-[#223031] pt-20 pb-10 mt-auto relative overflow-hidden">
       <div
         aria-hidden="true"
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-64 line-fade-gold opacity-60 pointer-events-none"
+        className="absolute top-0 left-1/2 -translate-x-1/2 w-64 line-fade opacity-60 pointer-events-none"
       />
 
       <div className="max-w-[1320px] mx-auto px-[var(--g)]">
@@ -52,7 +52,7 @@ export default function Footer() {
                 <Network size={16} />
               </a>
               <a
-                className="w-10 h-10 rounded-full border border-[#223031] bg-[#0d1415] flex items-center justify-center hover:border-secondary hover:text-secondary hover:-translate-y-0.5 transition-all duration-300 text-[#a5b3b1]"
+                className="w-10 h-10 rounded-full border border-[#223031] bg-[#0d1415] flex items-center justify-center hover:border-primary hover:text-primary hover:-translate-y-0.5 transition-all duration-300 text-[#a5b3b1]"
                 href="https://wa.me/923343653550"
                 target="_blank"
                 rel="noopener noreferrer"

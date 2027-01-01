@@ -49,7 +49,7 @@ export default function CookieBanner() {
           <div className="max-w-[1280px] mx-auto">
             <div className="glass-card border border-outline-variant/40 rounded-md p-5 md:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 shadow-2xl shadow-black/50">
               {/* Icon */}
-              <div className="w-10 h-10 rounded-full border border-secondary/30 flex items-center justify-center text-secondary shrink-0">
+              <div className="w-10 h-10 rounded-full border border-primary/30 flex items-center justify-center text-primary shrink-0">
                 <Cookie size={20} />
               </div>
 
@@ -77,7 +77,7 @@ export default function CookieBanner() {
                 </button>
                 <button
                   onClick={accept}
-                  className="flex-1 sm:flex-initial px-5 py-2.5 font-mono-custom text-xs uppercase tracking-widest bg-primary text-on-primary hover:bg-secondary hover:text-on-secondary transition-all rounded-sm font-semibold cursor-pointer"
+                  className="flex-1 sm:flex-initial px-5 py-2.5 font-mono-custom text-xs uppercase tracking-widest bg-primary text-on-primary hover:bg-silver transition-all rounded-sm font-semibold cursor-pointer"
                 >
                   Accept
                 </button>

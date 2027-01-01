@@ -30,7 +30,7 @@ export default async function Experience() {
                   <li key={item.id} className="relative">
                     <span className="absolute -left-[29px] top-1.5 w-2.5 h-2.5 rounded-full bg-primary" aria-hidden="true" />
                     {item.period && (
-                      <p className="font-mono-custom text-xs text-secondary tracking-wider font-semibold mb-1">{item.period}</p>
+                      <p className="font-mono-custom text-xs text-primary tracking-wider font-semibold mb-1">{item.period}</p>
                     )}
                     <h4 className="font-headline text-base uppercase font-semibold text-on-surface">{item.role}</h4>
                     <p className="font-mono-custom text-xs text-primary tracking-wider mt-1">{meta}</p>

@@ -24,7 +24,7 @@ export default function CookiePolicyPage() {
       <h6 className="font-mono-custom text-xs text-primary uppercase mb-4 tracking-widest font-semibold">
         Legal
       </h6>
-      <h1 className="font-headline text-4xl sm:text-5xl uppercase mb-4 font-bold tracking-tight border-l-4 border-secondary pl-6">
+      <h1 className="font-headline text-4xl sm:text-5xl uppercase mb-4 font-bold tracking-tight border-l-4 border-primary pl-6">
         Cookie Policy
       </h1>
       <p className="font-mono-custom text-xs text-on-surface-variant mb-16 pl-6">
@@ -73,7 +73,7 @@ export default function CookiePolicyPage() {
         <p className={p}>
           Questions about this Cookie Policy can be sent to{" "}
           <a href="mailto:hasnainzainulabdin@gmail.com" className="text-primary hover:underline">
-            contact@rrdigitalsolutions.org
+            hasnainzainulabdin@gmail.com
           </a>
           .
         </p>

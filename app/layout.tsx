@@ -132,7 +132,7 @@ function JsonLd() {
     },
     contactPoint: {
       "@type": "ContactPoint",
-      email: "hello@rr-solutions.tech",
+      email: "hasnainzainulabdin@gmail.com",
       contactType: "customer service",
       availableLanguage: ["English", "Urdu"],
     },
